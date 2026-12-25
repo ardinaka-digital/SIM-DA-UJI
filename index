@@ -1,1 +1,3095 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIM-DA — Sistem Informasi Manajemen DA | ArdinakaDigital</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-primary: #0f172a;
+      --slate-dark: #1e293b;
+      --bg-light: #f8fafc;
+      --border-line: #e2e8f0;
+      --emerald-success: #16a34a;
+      --amber-warning: #b45309;
+      --sky-info: #0284c7;
+      --cyan-accent: #06b6d4;
+      --rose-danger: #e11d48;
+      --radius: 12px;
+    }
 
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--bg-light);
+      color: var(--navy-primary);
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+
+    /* GARI-KLIK Signature Navbar */
+    .gari-navbar {
+      background: linear-gradient(90deg, #0f172a 0%, #162238 60%, #0f172a 100%);
+      border-bottom: 3px solid transparent;
+      border-image: linear-gradient(90deg, #0284c7, #06b6d4, #0284c7) 1;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+    }
+
+    /* Sidebar GARI-KLIK Smooth Edition */
+    .gari-sidebar {
+      width: 268px;
+      background: #ffffff;
+      border-right: 1px solid var(--border-line);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .nav-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      padding: 12px 12px 6px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9.5px 12px;
+      color: #334155;
+      font-weight: 600;
+      font-size: 13px;
+      border-radius: 10px;
+      margin-bottom: 3px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1px solid transparent;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+    }
+    .nav-item:hover {
+      background-color: #f1f5f9;
+      color: var(--sky-info);
+      transform: translateX(3px);
+    }
+    .nav-item.active {
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      color: #0369a1;
+      border-color: #7dd3fc;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.12);
+    }
+    .nav-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+
+    /* Elevated Cards */
+    .g-card {
+      background: #ffffff;
+      border: 1px solid var(--border-line);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .g-card-hover:hover {
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      border-color: #cbd5e1;
+    }
+
+    /* Role Switcher Pill */
+    .role-pill-wrap {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .role-pill-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .role-pill-btn.active-owner {
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(6, 182, 212, 0.35);
+    }
+    .role-pill-btn.active-staff {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+    }
+
+    /* View fade-slide animation */
+    .view-animate {
+      animation: fadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Smooth Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Form Controls */
+    .g-input {
+      width: 100%;
+      padding: 8.5px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .g-input:focus {
+      border-color: var(--sky-info);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+    .g-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .g-btn:hover { transform: translateY(-1px); }
+    .g-btn:active { transform: translateY(0); }
+    .g-btn-primary { background: #0284c7; color: #fff; box-shadow: 0 2px 6px rgba(2,132,199,0.2); }
+    .g-btn-primary:hover { background: #0369a1; }
+    .g-btn-success { background: #16a34a; color: #fff; box-shadow: 0 2px 6px rgba(22,163,74,0.2); }
+    .g-btn-success:hover { background: #15803d; }
+    .g-btn-danger { background: #e11d48; color: #fff; }
+    .g-btn-danger:hover { background: #be123c; }
+    .g-btn-outline { background: #fff; color: #1e293b; border-color: #cbd5e1; }
+    .g-btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+
+    /* Print styling for Invoice & Tanda Terima */
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-preview-area, #print-preview-area * { visibility: visible !important; }
+      #print-preview-area {
+        position: fixed !important;
+        left: 0 !important; top: 0 !important; width: 100% !important;
+        background: #fff !important; padding: 24px !important; box-shadow: none !important;
+      }
+    }
+
+    /* Mobile Drawer */
+    @media (max-width: 1024px) {
+      .gari-sidebar {
+        position: fixed;
+        top: 64px;
+        bottom: 0;
+        left: 0;
+        z-index: 50;
+        transform: translateX(-100%);
+        box-shadow: 0 12px 36px rgba(15, 23, 42, 0.22);
+      }
+      .gari-sidebar.open { transform: translateX(0); }
+      .mobile-backdrop {
+        position: fixed;
+        inset: 64px 0 0 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 40;
+        backdrop-filter: blur(2px);
+      }
+    }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+    .toast-msg {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      border-left: 4px solid #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.25s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    /* Optional Smooth Portal Splash */
+    #portal-splash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #0284c7 0%, #0f172a 58%, #020617 100%);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #portal-splash.show { display: flex; opacity: 1; }
+    .ring-spin {
+      position: absolute; border-radius: 50%; border: 2px dashed rgba(56,189,248,0.55);
+      animation: spin360 7s linear infinite;
+    }
+    @keyframes spin360 { to { transform: rotate(360deg); } }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.g-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.g-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+    table.g-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    table.g-table tr:hover td { background: #f8fafc; }
+
+    /* =====================================================================
+       LOGIN SCREEN (PROFESSIONAL GARI-KLIK ENHANCED + DUAL-FLIP RESPONSIVE)
+       ===================================================================== */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(2, 132, 199, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(6, 182, 212, 0.22) 0%, transparent 45%),
+        linear-gradient(135deg, #020617 0%, #0f172a 52%, #111f38 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #login-screen.hidden-login {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .login-shell {
+      width: 100%;
+      max-width: 980px;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 22px;
+      box-shadow: 0 28px 65px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      margin: auto;
+    }
+    .login-hero {
+      background:
+        radial-gradient(circle at 80% 15%, rgba(6, 182, 212, 0.28) 0%, transparent 50%),
+        linear-gradient(160deg, #0f172a 0%, #0b2442 60%, #083344 100%);
+      color: #f8fafc;
+      padding: 36px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+    .login-form-panel {
+      padding: 34px 32px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .login-role-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      min-height: 40px;
+    }
+    .login-role-btn.selected-owner {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.14);
+    }
+    .login-role-btn.selected-staff {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #15803d;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.14);
+    }
+    .login-input-wrap {
+      position: relative;
+    }
+    .login-input {
+      width: 100%;
+      padding: 11px 14px 11px 38px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13.5px;
+      color: #0f172a;
+      background: #f8fafc;
+      outline: none;
+      min-height: 44px;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .login-input:focus {
+      border-color: #0284c7;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+    .login-submit-btn {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 13.5px;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.30);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .login-submit-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(2, 132, 199, 0.38);
+    }
+    .login-submit-btn.staff-mode {
+      background: linear-gradient(135deg, #16a34a 0%, #0d9488 100%);
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.28);
+    }
+    .demo-chip {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: 11px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+    .demo-chip:hover {
+      border-color: #0284c7;
+      background: #f0f9ff;
+      color: #0369a1;
+    }
+
+    /* Responsive: Tablet & Unfolded Dual-Flip (<= 880px) */
+    @media (max-width: 880px) {
+      .login-shell {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+      }
+      .login-hero {
+        padding: 22px 24px;
+      }
+      .login-hero-features { display: none; }
+      .login-form-panel {
+        padding: 24px 22px;
+      }
+    }
+
+    /* Responsive: Standard Phone (<= 480px) & Dual-Flip Cover Screen (<= 350px) */
+    @media (max-width: 480px) {
+      #login-screen { padding: 10px; align-items: flex-start; }
+      .login-shell { border-radius: 16px; }
+      .login-hero { padding: 16px 16px 14px; }
+      .login-hero-sub { display: none; }
+      .login-form-panel { padding: 18px 16px; }
+      .gari-navbar { padding-left: 8px !important; padding-right: 8px !important; gap: 6px !important; }
+      .role-pill-btn { padding: 5px 9px !important; font-size: 11px !important; }
+    }
+    @media (max-width: 350px) {
+      /* Ultra-compact cover screen support (dual flip folded) */
+      .login-hero { padding: 12px 14px; }
+      .login-form-panel { padding: 14px 12px; }
+      .login-role-row { flex-direction: column; }
+      .demo-grid { grid-template-columns: 1fr !important; }
+      #staff-persona-select { max-width: 96px !important; font-size: 10.5px !important; }
+    }
+    /* Hide scrollbar only on very short flip preview */
+    @supports (height: 100dvh) {
+      #login-screen { min-height: 100dvh; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- =====================================================================
+       HALAMAN UTAMA / LOGIN SCREEN (RESPONSIF: LAPTOP, HP & DUAL-FLIP)
+       ===================================================================== -->
+  <div id="login-screen">
+    <div class="login-shell">
+      <!-- LEFT HERO BRANDING PANEL -->
+      <div class="login-hero">
+        <div class="relative z-10">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-cyan-400 flex items-center justify-center shadow-lg shadow-sky-500/35 shrink-0">
+              <i data-lucide="shield-check" class="w-6 h-6 text-slate-950"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-white flex items-center gap-2">
+                SIM-DA <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-400/20 text-sky-300 border border-sky-400/30">v2.0</span>
+              </div>
+              <div class="text-[11px] font-semibold text-sky-200/80 truncate">Sistem Informasi Manajemen DA</div>
+            </div>
+          </div>
+
+          <p class="login-hero-sub mt-5 text-sm text-slate-300 leading-relaxed max-w-sm">
+            Portal terpadu kantor Notaris &amp; PPAT untuk monitoring proses kerja, standarisasi warkah, keuangan pajak, dan evaluasi KPI tim dalam satu layar responsif.
+          </p>
+
+          <div class="login-hero-features mt-6 space-y-2.5">
+            <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/5 border border-white/10">
+              <i data-lucide="git-branch" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5"></i>
+              <div class="text-xs"><strong class="text-white block">A. Proses Kerja (1–10)</strong><span class="text-slate-300">Single-entry, vault anti-duplikat, SLA, invoice, pajak &amp; minuta.</span></div>
+            </div>
+            <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/5 border border-white/10">
+              <i data-lucide="file-text" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"></i>
+              <div class="text-xs"><strong class="text-white block">B. Pembuatan Akta</strong><span class="text-slate-300">Generator template auto-fill &amp; standarisasi kelengkapan warkah.</span></div>
+            </div>
+            <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/5 border border-white/10">
+              <i data-lucide="award" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+              <div class="text-xs"><strong class="text-white block">C. SDM, Raport t3 &amp; KPI</strong><span class="text-slate-300">Presensi GPS, rekap jobdesk, pinjaman, denda &amp; bonus kinerja.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="login-hero-features relative z-10 mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+          <span class="flex items-center gap-1.5"><i data-lucide="smartphone" class="w-3.5 h-3.5 text-sky-400"></i> Laptop • HP • Dual-Flip</span>
+          <span>By <strong class="text-sky-400">ArdinakaDigital</strong></span>
+        </div>
+      </div>
+
+      <!-- RIGHT LOGIN FORM PANEL -->
+      <div class="login-form-panel">
+        <div class="mb-4">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[10.5px] font-bold uppercase tracking-wider mb-2">
+            <i data-lucide="lock" class="w-3 h-3"></i> Akses Portal Resmi
+          </span>
+          <h2 class="font-display font-extrabold text-xl text-slate-900 tracking-tight">Masuk ke SIM-DA</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Pilih sisi akses lalu masukkan kredensial atau gunakan akun simulasi cepat.</p>
+        </div>
+
+        <!-- Role Selector Tabs on Login -->
+        <div class="login-role-row flex gap-2 mb-4">
+          <button type="button" id="login-tab-owner" class="login-role-btn selected-owner" onclick="selectLoginRole('owner')">
+            <i data-lucide="crown" class="w-4 h-4"></i> Notaris (Owner)
+          </button>
+          <button type="button" id="login-tab-staff" class="login-role-btn" onclick="selectLoginRole('staff')">
+            <i data-lucide="user-check" class="w-4 h-4"></i> Karyawan
+          </button>
+        </div>
+
+        <form onsubmit="handleLoginSubmit(event)" class="space-y-3">
+          <div>
+            <label for="login-email" class="block text-[11.5px] font-bold text-slate-700 mb-1">Email / ID Pengguna</label>
+            <div class="login-input-wrap">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="login-email" type="text" class="login-input" value="notaris@simda.id" placeholder="nama@simda.id" autocomplete="username" />
+            </div>
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-[11.5px] font-bold text-slate-700 mb-1">Kata Sandi</label>
+            <div class="login-input-wrap">
+              <i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="login-password" type="password" class="login-input pr-10" value="simda2026" placeholder="Masukkan kata sandi" autocomplete="current-password" />
+              <button type="button" onclick="toggleLoginPassword()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700" title="Tampilkan / Sembunyikan Kata Sandi">
+                <i id="login-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-[11.5px] text-slate-600">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="login-remember" type="checkbox" checked class="accent-sky-600 w-3.5 h-3.5" /> Ingat sesi saya
+            </label>
+            <button type="button" onclick="toast('Hubungi Admin/Notaris untuk reset kata sandi (mode simulasi).','info')" class="font-semibold text-sky-600 hover:underline">Lupa sandi?</button>
+          </div>
+
+          <button id="login-submit-btn" type="submit" class="login-submit-btn mt-1">
+            <i data-lucide="log-in" class="w-4 h-4"></i> Masuk sebagai Notaris (Owner)
+          </button>
+        </form>
+
+        <!-- Quick Demo Switch Chips -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-2">Simulasi Masuk Cepat (1-Klik)</div>
+          <div class="demo-grid grid grid-cols-2 gap-2">
+            <button type="button" class="demo-chip" onclick="quickDemoLogin('owner')">
+              <span class="font-bold text-sky-700 block">Notaris / Owner</span>
+              <span class="text-[10px] text-slate-500">Hendra Wijaya, S.H.</span>
+            </button>
+            <button type="button" class="demo-chip" onclick="quickDemoLogin('staff','STF-02')">
+              <span class="font-bold text-emerald-700 block">Staf PPAT</span>
+              <span class="text-[10px] text-slate-500">Raka Pratama</span>
+            </button>
+            <button type="button" class="demo-chip" onclick="quickDemoLogin('staff','STF-03')">
+              <span class="font-bold text-emerald-700 block">Drafter Senior</span>
+              <span class="text-[10px] text-slate-500">Dina Safitri</span>
+            </button>
+            <button type="button" class="demo-chip" onclick="quickDemoLogin('staff','STF-04')">
+              <span class="font-bold text-emerald-700 block">Staf Pajak</span>
+              <span class="text-[10px] text-slate-500">Fajar Nugroho</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3 text-center text-[10.5px] text-slate-400 sm:hidden">
+          Template <strong class="text-sky-600">GARI-KLIK Enhanced</strong> • <strong class="text-sky-600">ArdinakaDigital</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTIONAL GARI-KLIK PORTAL SPLASH ANIMATION -->
+  <div id="portal-splash">
+    <div class="relative w-44 h-44 flex items-center justify-center">
+      <div class="ring-spin w-44 h-44 border-sky-400"></div>
+      <div class="ring-spin w-32 h-32 border-indigo-400" style="animation-direction: reverse; animation-duration: 4.5s;"></div>
+      <div class="ring-spin w-20 h-20 border-emerald-400" style="animation-duration: 3s;"></div>
+      <div class="w-12 h-12 rounded-full bg-gradient-to-br from-white to-sky-400 shadow-[0_0_40px_#38bdf8]"></div>
+    </div>
+    <div class="mt-6 font-display text-3xl font-extrabold tracking-widest text-white">
+      SIM<span class="text-sky-400">-DA</span>
+    </div>
+    <div class="mt-1.5 text-xs font-semibold tracking-wider text-sky-200/80 uppercase">
+      Sistem Informasi Manajemen DA • Template GARI-KLIK Enhanced
+    </div>
+    <div class="mt-4 text-[11px] text-slate-400 tracking-wide">Develop by <span class="text-sky-400 font-bold">ArdinakaDigital</span></div>
+  </div>
+
+  <!-- TOP NAVBAR (GARI-KLIK SIGNATURE) -->
+  <header class="gari-navbar sticky top-0 z-50 h-16 px-3 sm:px-5 flex items-center justify-between gap-2 text-white">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="btn-mobile-menu" class="lg:hidden p-2 rounded-lg hover:bg-white/10 transition" title="Buka Menu">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-sky-500/30 shrink-0 cursor-pointer" onclick="triggerPortalSplash()" title="Lihat Animasi Portal GARI-KLIK">
+        <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+      </div>
+      <div class="min-w-0 leading-tight">
+        <div class="font-display font-extrabold text-sm sm:text-base tracking-tight flex items-center gap-1.5 truncate">
+          SIM-DA <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">PROTOTIPE v2</span>
+        </div>
+        <div class="text-[10.5px] text-slate-300 truncate hidden md:block">Kantor Notaris &amp; PPAT • Template GARI-KLIK Enhanced</div>
+      </div>
+    </div>
+
+    <!-- DUAL ROLE SWITCHER (INTI PERMINTAAN USER) -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="role-pill-wrap flex items-center">
+        <button id="btn-role-owner" class="role-pill-btn active-owner" onclick="switchRole('owner')">
+          <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Sisi</span> Notaris
+        </button>
+        <button id="btn-role-staff" class="role-pill-btn" onclick="switchRole('staff')">
+          <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Sisi</span> Karyawan
+        </button>
+      </div>
+
+      <!-- Staff Persona Selector when in Staff Role -->
+      <select id="staff-persona-select" onchange="changeStaffPersona(this.value)" class="hidden bg-slate-800 border border-slate-600 text-white text-[11.5px] font-semibold rounded-lg px-2 py-1.5 outline-none focus:border-emerald-400 max-w-[140px]">
+      </select>
+
+      <button onclick="openReminderDrawer()" class="relative p-2 rounded-lg hover:bg-white/10 transition" title="Reminder Proses (A.4)">
+        <i data-lucide="bell" class="w-4 h-4 text-sky-200"></i>
+        <span id="header-reminder-dot" class="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-slate-900"></span>
+      </button>
+      <button onclick="logoutToLogin()" class="p-2 rounded-lg hover:bg-rose-500/20 text-slate-200 hover:text-rose-300 transition" title="Keluar ke Halaman Login">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE BACKDROP -->
+  <div id="mobile-backdrop" class="mobile-backdrop hidden lg:hidden" onclick="toggleMobileMenu(false)"></div>
+
+  <!-- MAIN SHELL -->
+  <div class="flex min-h-[calc(100vh-64px)]">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="gari-sidebar shrink-0 flex flex-col justify-between p-3 overflow-y-auto max-h-[calc(100vh-64px)] sticky top-16">
+      <div>
+        <!-- Active User Card -->
+        <div id="sidebar-user-card" class="mb-3 p-3 rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-sky-50/60">
+        </div>
+
+        <!-- Navigation Menu (Dynamic by Role) -->
+        <nav id="sidebar-nav"></nav>
+      </div>
+
+      <div class="mt-6 pt-3 border-t border-dashed border-slate-200">
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 space-y-1">
+          <div class="font-bold text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-600"></i> Cakupan SIM-DA
+          </div>
+          <div class="flex items-center justify-between"><span>A. Proses Kerja (1–10)</span><span class="text-emerald-600 font-bold">10/10</span></div>
+          <div class="flex items-center justify-between"><span>B. Pembuatan Akta</span><span class="text-emerald-600 font-bold">2/2</span></div>
+          <div class="flex items-center justify-between"><span>C. SDM &amp; KPI</span><span class="text-emerald-600 font-bold">8/8</span></div>
+        </div>
+        <div class="mt-2.5 text-center text-[10.5px] font-bold text-slate-400">
+          Develop by <span class="text-sky-600">ArdinakaDigital</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 min-w-0 p-3.5 sm:p-5 lg:p-6 flex flex-col justify-between">
+      <div id="app-content" class="view-animate max-w-[1400px] w-full mx-auto"></div>
+
+      <footer class="max-w-[1400px] w-full mx-auto mt-8 pt-3 border-t border-dashed border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+        <div><strong>SIM-DA</strong> — Prototipe Interaktif Dual Portal (Notaris Owner &amp; Karyawan Pelaksana) • Data simulasi lokal (Batam)</div>
+        <div class="font-bold">Template: <span class="text-sky-600">GARI-KLIK Enhanced</span> • By <span class="text-sky-600">ArdinakaDigital</span></div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- UNIVERSAL MODAL -->
+  <div id="app-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div id="app-modal-box" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden view-animate">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="modal-title" class="font-display font-bold text-sm sm:text-base flex items-center gap-2"></h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto flex-1"></div>
+      <div id="modal-footer" class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- REMINDER SLIDE-OVER DRAWER (A.4) -->
+  <div id="reminder-drawer" class="fixed inset-0 z-[95] hidden justify-end bg-slate-900/40 backdrop-blur-xs">
+    <div class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col view-animate">
+      <div class="px-4 py-3.5 bg-slate-900 text-white flex items-center justify-between border-b-2 border-sky-500">
+        <div class="font-display font-bold text-sm flex items-center gap-2"><i data-lucide="bell-ring" class="w-4 h-4 text-amber-400"></i> Pusat Reminder Per-Step (A.4)</div>
+        <button onclick="closeReminderDrawer()" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="reminder-drawer-body" class="p-4 overflow-y-auto flex-1 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- PRINT PREVIEW AREA -->
+  <div id="print-preview-area" class="hidden"></div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
+
+<script>
+// =============================================================================
+// 1. INITIAL REALISTIC DATA STATE (SIMULASI KANTOR NOTARIS & PPAT - BATAM)
+// =============================================================================
+const STORAGE_KEY = 'SIM_DA_PROTOTYPE_V2';
+
+const DEFAULT_STATE = {
+  role: 'owner', // 'owner' | 'staff'
+  activeTab: 'owner_dashboard',
+  currentStaffId: 'STF-02', // defaults to Raka Pratama when switching to staff
+  filterMonth: '2026-12',
+  filterBank: 'SEMUA',
+  filterProcess: 'SEMUA',
+  searchQuery: '',
+
+  // Configurable KPI Bonus Formula (Owner Control - Aspek C)
+  kpiConfig: {
+    baseBonusPerStaff: 1500000,
+    tierMultiplier: {
+      SangatBaik: 1.5, // >= 90
+      Baik: 1.15,      // 80-89
+      Cukup: 0.75,     // 70-79
+      Kurang: 0.25     // < 70
+    },
+    fineLatePerMinute: 2000,
+    fineSlaOverdue: 35000,
+    fineIncompleteWarkah: 25000,
+    monthlyRegularBonusPerBerkas: 45000
+  },
+
+  // A.1 Single-Entry Master Data Klien & Objek (Anti-Input Ulang)
+  masters: [
+    {
+      id: 'MST-001',
+      nama: 'Hendra Wijaya',
+      nik: '2171041205850002',
+      npwp: '45.821.903.4-215.000',
+      hp: '0812-7001-8821',
+      alamat: 'Perum. Sukajadi Blok C No. 14, Batam Kota',
+      bank: 'Bank Jatim',
+      jenisAkta: 'AJB + APHT',
+      objek: 'SHM No. 01428/Belian, LT 120 m² / LB 90 m²',
+      nilaiTransaksi: 850000000,
+      linkedUsage: ['Order #ORD-2026-101', 'Akta AJB No. 42', 'Invoice INV-1201', 'Pajak BPHTB/PPh', 'Minuta B-12/K-03']
+    },
+    {
+      id: 'MST-002',
+      nama: 'PT Sinar Maritim Nusantara',
+      nik: '2171092209780005',
+      npwp: '02.619.442.1-215.000',
+      hp: '0811-7700-3345',
+      alamat: 'Kawasan Industri Batu Ampar Kav. 8, Batam',
+      bank: 'Mandiri',
+      jenisAkta: 'Perjanjian Kredit & APHT',
+      objek: 'SHGB No. 00891/Batu Merah, LT 650 m²',
+      nilaiTransaksi: 3200000000,
+      linkedUsage: ['Order #ORD-2026-102', 'Akta PK No. 18', 'Invoice INV-1202', 'Minuta B-12/K-04']
+    },
+    {
+      id: 'MST-003',
+      nama: 'Siti Aminah & Budi Santoso',
+      nik: '2171064403900001',
+      npwp: '89.112.507.8-215.000',
+      hp: '0852-6412-9910',
+      alamat: 'Tiban Indah Permai Blok A2 No. 7, Sekupang',
+      bank: 'BRI',
+      jenisAkta: 'AJB',
+      objek: 'SHM No. 02311/Tiban Lama, LT 96 m² / LB 54 m²',
+      nilaiTransaksi: 540000000,
+      linkedUsage: ['Order #ORD-2026-103', 'Akta AJB No. 45', 'Invoice INV-1203', 'Pajak BPHTB']
+    },
+    {
+      id: 'MST-004',
+      nama: 'Dewi Kartika',
+      nik: '2171115508880003',
+      npwp: '77.450.331.2-215.000',
+      hp: '0813-6490-2211',
+      alamat: 'Botania Garden Cluster E No. 22, Nongsa',
+      bank: 'BTN',
+      jenisAkta: 'SKMHT + APHT',
+      objek: 'SHGB No. 03119/Belian, LT 84 m² / LB 45 m²',
+      nilaiTransaksi: 410000000,
+      linkedUsage: ['Order #ORD-2026-104', 'Invoice INV-1204']
+    },
+    {
+      id: 'MST-005',
+      nama: 'CV Karya Mandiri Batam',
+      nik: '2171031904820007',
+      npwp: '31.908.771.6-215.000',
+      hp: '0812-7788-5501',
+      alamat: 'Ruko Mega Legenda Blok B1 No. 5, Batam Kota',
+      bank: 'BNI',
+      jenisAkta: 'ROYA & Fidusia',
+      objek: 'SHM No. 01105/Taman Baloi, LT 105 m²',
+      nilaiTransaksi: 700000000,
+      linkedUsage: ['Order #ORD-2026-105', 'Invoice INV-1205']
+    }
+  ],
+
+  // A.2 Single-File Vault (Deduplikasi Penyimpanan)
+  vaultFiles: [
+    { id: 'DOC-01', masterId: 'MST-001', fileName: '20261202_BJTM_AJB_HENDRA_KTP.pdf', docType: 'KTP & KK', sizeMb: 1.4, hash: 'a9f3e2...11c', refs: 4, uploadedBy: 'Raka Pratama', date: '2026-12-02' },
+    { id: 'DOC-02', masterId: 'MST-001', fileName: '20261202_BJTM_AJB_HENDRA_SHM.pdf', docType: 'SHM Asli', sizeMb: 3.8, hash: 'b2c81d...40a', refs: 5, uploadedBy: 'Raka Pratama', date: '2026-12-02' },
+    { id: 'DOC-03', masterId: 'MST-002', fileName: '20261205_MDR_APHT_SINAR_AKTA_PT.pdf', docType: 'Legalitas PT', sizeMb: 5.2, hash: 'd4a119...82e', refs: 3, uploadedBy: 'Dina Safitri', date: '2026-12-05' },
+    { id: 'DOC-04', masterId: 'MST-003', fileName: '20261210_BRI_AJB_SITI_PBB2026.pdf', docType: 'SPPT PBB', sizeMb: 1.1, hash: 'e91f0c...77b', refs: 3, uploadedBy: 'Fajar Nugroho', date: '2026-12-10' },
+    { id: 'DOC-05', masterId: 'MST-004', fileName: '20261214_BTN_SKMHT_DEWI_SP3K.pdf', docType: 'SP3K Bank', sizeMb: 2.3, hash: 'f03b2a...99d', refs: 2, uploadedBy: 'Dina Safitri', date: '2026-12-14' }
+  ],
+
+  // A.3, A.4, A.6 Proses Kerja & Due Date Per-Step
+  orders: [
+    {
+      id: 'ORD-2026-101',
+      masterId: 'MST-001',
+      klien: 'Hendra Wijaya',
+      bank: 'Bank Jatim',
+      proses: 'AJB + APHT',
+      month: '2026-12',
+      picId: 'STF-02',
+      picName: 'Raka Pratama',
+      prioritas: 'Tinggi',
+      status: 'Berjalan',
+      steps: [
+        { name: 'Terima Berkas & Cek Warkah', due: '2026-12-05', done: true, doneDate: '2026-12-04' },
+        { name: 'Cek Sertifikat & ZNT BPN', due: '2026-12-10', done: true, doneDate: '2026-12-09' },
+        { name: 'Drafting Akta AJB & APHT', due: '2026-12-18', done: true, doneDate: '2026-12-17' },
+        { name: 'Tanda Tangan Para Pihak', due: '2026-12-24', done: false, doneDate: '' }, // OVERDUE (today 2026-12-26)
+        { name: 'Validasi BPHTB & PPh', due: '2026-12-29', done: false, doneDate: '' },
+        { name: 'Pendaftaran Balik Nama & HT', due: '2027-01-12', done: false, doneDate: '' }
+      ]
+    },
+    {
+      id: 'ORD-2026-102',
+      masterId: 'MST-002',
+      klien: 'PT Sinar Maritim Nusantara',
+      bank: 'Mandiri',
+      proses: 'APHT',
+      month: '2026-12',
+      picId: 'STF-03',
+      picName: 'Dina Safitri',
+      prioritas: 'Tinggi',
+      status: 'Berjalan',
+      steps: [
+        { name: 'Terima Berkas & Cek Warkah', due: '2026-12-06', done: true, doneDate: '2026-12-06' },
+        { name: 'Cek Sertifikat & ZNT BPN', due: '2026-12-12', done: true, doneDate: '2026-12-11' },
+        { name: 'Drafting Akta PK & APHT', due: '2026-12-20', done: true, doneDate: '2026-12-20' },
+        { name: 'Tanda Tangan Para Pihak', due: '2026-12-27', done: false, doneDate: '' }, // H-1 Reminder
+        { name: 'Pendaftaran HT Elektronik', due: '2027-01-05', done: false, doneDate: '' }
+      ]
+    },
+    {
+      id: 'ORD-2026-103',
+      masterId: 'MST-003',
+      klien: 'Siti Aminah & Budi Santoso',
+      bank: 'BRI',
+      proses: 'AJB',
+      month: '2026-12',
+      picId: 'STF-04',
+      picName: 'Fajar Nugroho',
+      prioritas: 'Sedang',
+      status: 'Berjalan',
+      steps: [
+        { name: 'Terima Berkas & Cek Warkah', due: '2026-12-10', done: true, doneDate: '2026-12-10' },
+        { name: 'Validasi BPHTB & PPh', due: '2026-12-22', done: false, doneDate: '' }, // OVERDUE
+        { name: 'Tanda Tangan AJB', due: '2026-12-28', done: false, doneDate: '' },
+        { name: 'Balik Nama BPN', due: '2027-01-15', done: false, doneDate: '' }
+      ]
+    },
+    {
+      id: 'ORD-2026-104',
+      masterId: 'MST-004',
+      klien: 'Dewi Kartika',
+      bank: 'BTN',
+      proses: 'SKMHT',
+      month: '2026-12',
+      picId: 'STF-03',
+      picName: 'Dina Safitri',
+      prioritas: 'Normal',
+      status: 'Berjalan',
+      steps: [
+        { name: 'Terima Berkas & SP3K', due: '2026-12-15', done: true, doneDate: '2026-12-14' },
+        { name: 'Drafting Akta SKMHT', due: '2026-12-26', done: false, doneDate: '' }, // TODAY
+        { name: 'Tanda Tangan & Salinan', due: '2026-12-30', done: false, doneDate: '' }
+      ]
+    },
+    {
+      id: 'ORD-2026-105',
+      masterId: 'MST-005',
+      klien: 'CV Karya Mandiri Batam',
+      bank: 'BNI',
+      proses: 'ROYA',
+      month: '2026-12',
+      picId: 'STF-02',
+      picName: 'Raka Pratama',
+      prioritas: 'Normal',
+      status: 'Selesai',
+      steps: [
+        { name: 'Terima Surat Lunas & SHT', due: '2026-12-03', done: true, doneDate: '2026-12-02' },
+        { name: 'Input Mitra BPN & PNBP', due: '2026-12-08', done: true, doneDate: '2026-12-07' },
+        { name: 'Coret HT & Ambil SHM', due: '2026-12-16', done: true, doneDate: '2026-12-15' }
+      ]
+    },
+    {
+      id: 'ORD-2026-098',
+      masterId: 'MST-001',
+      klien: 'PT Batam Properti Jaya',
+      bank: 'Bank Jatim',
+      proses: 'Pendirian PT',
+      month: '2026-11',
+      picId: 'STF-03',
+      picName: 'Dina Safitri',
+      prioritas: 'Tinggi',
+      status: 'Selesai',
+      steps: [
+        { name: 'Pesan Nama AHU', due: '2026-11-05', done: true, doneDate: '2026-11-04' },
+        { name: 'Akta Pendirian & SK Kemenkumham', due: '2026-11-18', done: true, doneDate: '2026-11-17' },
+        { name: 'Serah Terima Salinan', due: '2026-11-22', done: true, doneDate: '2026-11-21' }
+      ]
+    }
+  ],
+
+  // A.5 Renker Harian / Tunggakan / Lembur
+  dailyTasks: [
+    { id: 'TSK-01', staffId: 'STF-02', staffName: 'Raka Pratama', date: '2026-12-26', title: 'Jadwal TTD Hendra Wijaya (ORD-2026-101)', tipe: 'Tunggakan', status: 'Pending', estimasiJam: 2 },
+    { id: 'TSK-02', staffId: 'STF-02', staffName: 'Raka Pratama', date: '2026-12-26', title: 'Arsip Fisik Minuta ROYA CV Karya Mandiri', tipe: 'Renker', status: 'Selesai', estimasiJam: 1 },
+    { id: 'TSK-03', staffId: 'STF-03', staffName: 'Dina Safitri', date: '2026-12-26', title: 'Finalisasi Draf SKMHT Dewi Kartika', tipe: 'Renker', status: 'Berjalan', estimasiJam: 2.5 },
+    { id: 'TSK-04', staffId: 'STF-04', staffName: 'Fajar Nugroho', date: '2026-12-26', title: 'Follow-up Validasi BPHTB Siti Aminah (Dispenda)', tipe: 'Tunggakan', status: 'Pending', estimasiJam: 3 },
+    { id: 'TSK-05', staffId: 'STF-05', staffName: 'Nadia Kusuma', date: '2026-12-26', title: 'Kirim Invoice INV-1202 & Rekonsiliasi Titipan Bank Jatim', tipe: 'Renker', status: 'Selesai', estimasiJam: 1.5 }
+  ],
+  overtimeRequests: [
+    { id: 'OT-01', staffId: 'STF-02', staffName: 'Raka Pratama', date: '2026-12-26', hours: 2.5, reason: 'Kejar tunggakan tanda tangan & berkas AJB Bank Jatim', status: 'Menunggu' },
+    { id: 'OT-02', staffId: 'STF-04', staffName: 'Fajar Nugroho', date: '2026-12-24', hours: 2.0, reason: 'Input SSPD BPHTB & antrian validasi akhir tahun', status: 'Disetujui' }
+  ],
+
+  // A.7 Laporan Invoice
+  invoices: [
+    { id: 'INV-1201', orderId: 'ORD-2026-101', klien: 'Hendra Wijaya', bank: 'Bank Jatim', month: '2026-12', jumlah: 18500000, status: 'Tercetak/Tertagih', tanggal: '2026-12-18', printed: true },
+    { id: 'INV-1202', orderId: 'ORD-2026-102', klien: 'PT Sinar Maritim Nusantara', bank: 'Mandiri', month: '2026-12', jumlah: 32000000, status: 'Terbit', tanggal: '2026-12-20', printed: false },
+    { id: 'INV-1203', orderId: 'ORD-2026-103', klien: 'Siti Aminah & Budi Santoso', bank: 'BRI', month: '2026-12', jumlah: 11200000, status: 'Tercetak/Tertagih', tanggal: '2026-12-12', printed: true },
+    { id: 'INV-1204', orderId: 'ORD-2026-104', klien: 'Dewi Kartika', bank: 'BTN', month: '2026-12', jumlah: 6800000, status: 'Terbit', tanggal: '2026-12-22', printed: false },
+    { id: 'INV-1205', orderId: 'ORD-2026-105', klien: 'CV Karya Mandiri Batam', bank: 'BNI', month: '2026-12', jumlah: 4500000, status: 'Terbayar', tanggal: '2026-12-09', printed: true },
+    { id: 'INV-1110', orderId: 'ORD-2026-098', klien: 'PT Batam Properti Jaya', bank: 'Bank Jatim', month: '2026-11', jumlah: 14500000, status: 'Terbayar', tanggal: '2026-11-18', printed: true }
+  ],
+
+  // A.8 Laporan Keuangan Keluar (4 Sub-poin)
+  expenses: [
+    { id: 'EXP-01', date: '2026-12-23', month: '2026-12', kategori: 'Operasional', uraian: 'Pembelian Kertas Minuta 80gr & Meterai 10.000 (50 lbr)', jumlah: 1250000, bank: 'Kas Kantor' },
+    { id: 'EXP-02', date: '2026-12-20', month: '2026-12', kategori: 'PNBP BPN', uraian: 'Billing Cek Sertifikat & HT Elektronik Mandiri', jumlah: 1850000, bank: 'Mandiri' },
+    { id: 'EXP-03', date: '2026-12-18', month: '2026-12', kategori: 'Transport/Kurir', uraian: 'BBM & Operasional Pengambilan Sertifikat BPN', jumlah: 420000, bank: 'Kas Kantor' },
+    { id: 'EXP-04', date: '2026-12-15', month: '2026-12', kategori: 'Pajak', uraian: 'Setor PPh Final AJB CV Karya Mandiri', jumlah: 17500000, bank: 'BNI' }
+  ],
+  taxRequests: [
+    { id: 'REQ-01', orderId: 'ORD-2026-101', pemohon: 'Raka Pratama', jenis: 'Pajak', nama: 'BPHTB Hendra Wijaya (5% x NPOP-NPOPTKP)', bank: 'Bank Jatim', jumlah: 38500000, dueDate: '2026-12-28', status: 'Menunggu' },
+    { id: 'REQ-02', orderId: 'ORD-2026-103', pemohon: 'Fajar Nugroho', jenis: 'Pajak', nama: 'PPh Final Penjual Siti Aminah', bank: 'BRI', jumlah: 13500000, dueDate: '2026-12-24', status: 'Menunggu' },
+    { id: 'REQ-03', orderId: 'ORD-2026-102', pemohon: 'Dina Safitri', jenis: 'Non-Pajak', nama: 'PNBP Pendaftaran HT Elektronik Mandiri', bank: 'Mandiri', jumlah: 2150000, dueDate: '2026-12-29', status: 'Disetujui' },
+    { id: 'REQ-04', orderId: 'ORD-2026-104', pemohon: 'Dina Safitri', jenis: 'Non-Pajak', nama: 'Cek Bersih SHGB & ZNT BTN', bank: 'BTN', jumlah: 350000, dueDate: '2026-12-27', status: 'Dicairkan' }
+  ],
+  taxDeposits: [
+    { id: 'DEP-01', month: '2026-12', bank: 'Bank Jatim', klien: 'Hendra Wijaya', titipanMasuk: 60000000, sudahDisetor: 21250000 },
+    { id: 'DEP-02', month: '2026-12', bank: 'BRI', klien: 'Siti Aminah', titipanMasuk: 35000000, sudahDisetor: 18500000 },
+    { id: 'DEP-03', month: '2026-12', bank: 'Mandiri', klien: 'PT Sinar Maritim', titipanMasuk: 85000000, sudahDisetor: 80000000 },
+    { id: 'DEP-04', month: '2026-12', bank: 'BNI', klien: 'CV Karya Mandiri', titipanMasuk: 17500000, sudahDisetor: 17500000 },
+    { id: 'DEP-05', month: '2026-11', bank: 'Bank Jatim', klien: 'PT Batam Properti', titipanMasuk: 24000000, sudahDisetor: 24000000 }
+  ],
+
+  // A.9 Tanda Terima Asli Dokumen Selesai Proses
+  receipts: [
+    {
+      id: 'TT-2026-1201',
+      orderId: 'ORD-2026-105',
+      tanggal: '2026-12-17',
+      penerima: 'Andi Setiawan (Kuasa CV Karya Mandiri)',
+      hp: '0812-7788-5501',
+      bank: 'BNI',
+      dokumen: '1. SHM No. 01105/Taman Baloi (Asli sudah Roya)\n2. Surat Keterangan Lunas BNI (Asli)\n3. SHT No. 0442/2021 (Asli Coret)',
+      petugas: 'Raka Pratama',
+      status: 'Diterima Asli'
+    },
+    {
+      id: 'TT-2026-1112',
+      orderId: 'ORD-2026-098',
+      tanggal: '2026-11-23',
+      penerima: 'Ir. Gunawan (Direktur PT Batam Properti Jaya)',
+      hp: '0811-7012-4490',
+      bank: 'Bank Jatim',
+      dokumen: '1. Salinan Akta Pendirian PT No. 08\n2. SK Kemenkumham Asli\n3. NPWP Badan & NIB',
+      petugas: 'Dina Safitri',
+      status: 'Diterima Asli'
+    }
+  ],
+
+  // A.10 Penyimpanan Minuta (Kotak Bulan / No Ktk / No Lemari / Ruang Penyimpanan)
+  minutas: [
+    { id: 'MIN-01', noAkta: '42 / AJB', klien: 'Hendra Wijaya', tanggalAkta: '2026-12-18', kotakBulan: 'Desember 2026', noKotak: 'KTK-2026-12-03', noLemari: 'LMR-A2', ruang: 'Ruang Khasanah 1 (Lt. 2)', statusFisik: 'Menunggu TTD Lengkap' },
+    { id: 'MIN-02', noAkta: '18 / PK & APHT', klien: 'PT Sinar Maritim Nusantara', tanggalAkta: '2026-12-20', kotakBulan: 'Desember 2026', noKotak: 'KTK-2026-12-04', noLemari: 'LMR-A2', ruang: 'Ruang Khasanah 1 (Lt. 2)', statusFisik: 'Tersimpan Rapi' },
+    { id: 'MIN-03', noAkta: '45 / AJB', klien: 'Siti Aminah & Budi Santoso', tanggalAkta: '2026-12-15', kotakBulan: 'Desember 2026', noKotak: 'KTK-2026-12-03', noLemari: 'LMR-A2', ruang: 'Ruang Khasanah 1 (Lt. 2)', statusFisik: 'Tersimpan Rapi' },
+    { id: 'MIN-04', noAkta: '08 / Pendirian PT', klien: 'PT Batam Properti Jaya', tanggalAkta: '2026-11-12', kotakBulan: 'November 2026', noKotak: 'KTK-2026-11-02', noLemari: 'LMR-B1', ruang: 'Ruang Arsip Utama (Lt. 1)', statusFisik: 'Tersimpan Rapi' }
+  ],
+
+  // B. Pembuatan Akta — Template & Standarisasi Warkah
+  aktaTemplates: [
+    {
+      id: 'TPL-AJB',
+      nama: 'Akta Jual Beli (AJB) - PPAT',
+      kategori: 'PPAT',
+      body: `AKTA JUAL BELI\nNomor: {{NOMOR_AKTA}}/2026\n\nPada hari ini, tanggal 26 Desember 2026, menghadap kepada saya, NOTARIS & PPAT KOTA BATAM:\n\nPIHAK PERTAMA / PENJUAL:\n(Sesuai lampiran KTP terverifikasi dalam Warkah Digital)\n\nPIHAK KEDUA / PEMBELI:\nNama   : {{NAMA}}\nNIK    : {{NIK}}\nNPWP   : {{NPWP}}\nAlamat : {{ALAMAT}}\n\nOBJEK JUAL BELI:\n{{OBJEK}}\nHarga Kesepakatan : Rp {{NILAI_TRANSAKSI}}\nBank Terkait      : {{BANK}}\n\nDemikian akta ini dibuat dan ditandatangani di Kota Batam.`
+    },
+    {
+      id: 'TPL-APHT',
+      nama: 'Akta Pemberian Hak Tanggungan (APHT)',
+      kategori: 'PPAT',
+      body: `AKTA PEMBERIAN HAK TANGGUNGAN\nNomor: {{NOMOR_AKTA}}/2026\n\nMenghadap di Kota Batam untuk kepentingan penjaminan kredit pada {{BANK}}:\n\nDEBITUR / PEMBERI HT:\nNama   : {{NAMA}}\nNIK    : {{NIK}}\nAlamat : {{ALAMAT}}\n\nOBJEK HAK TANGGUNGAN:\n{{OBJEK}}\nNilai Pertanggungan : Rp {{NILAI_TRANSAKSI}}\n\nSesuai ketentuan Undang-Undang Hak Tanggungan (UUHT).`
+    },
+    {
+      id: 'TPL-SKMHT',
+      nama: 'Surat Kuasa Membebankan Hak Tanggungan (SKMHT)',
+      kategori: 'Notaris',
+      body: `SURAT KUASA MEMBEBANKAN HAK TANGGUNGAN\nNomor: {{NOMOR_AKTA}}/2026\n\nYang bertanda tangan di bawah ini:\nNama   : {{NAMA}} (NIK: {{NIK}})\nAlamat : {{ALAMAT}}\n\nDengan ini memberi kuasa penuh kepada {{BANK}} untuk membebankan Hak Tanggungan atas:\n{{OBJEK}}\nDengan nilai plafon pinjaman sebesar Rp {{NILAI_TRANSAKSI}}.`
+    }
+  ],
+  warkahChecklists: [
+    {
+      orderId: 'ORD-2026-101',
+      jenis: 'AJB + APHT',
+      formatKode: '20261202_BJTM_AJB_HENDRA',
+      items: [
+        { label: 'KTP & KK Penjual + Pembeli (Plain Text NIK Valid)', checked: true, wajib: true },
+        { label: 'NPWP & Buku Nikah / Surat Persetujuan Pasangan', checked: true, wajib: true },
+        { label: 'Sertifikat Asli (SHM/SHGB) & Hasil Cek BPN', checked: true, wajib: true },
+        { label: 'SPPT PBB Tahun Berjalan & Bukti Lunas', checked: true, wajib: true },
+        { label: 'SSPD BPHTB Tervalidasi Dispenda', checked: false, wajib: true },
+        { label: 'SSP PPh Final & e-Billing Terbayar', checked: false, wajib: true }
+      ]
+    },
+    {
+      orderId: 'ORD-2026-102',
+      jenis: 'APHT',
+      formatKode: '20261205_MDR_APHT_SINAR',
+      items: [
+        { label: 'Akta Pendirian PT & SK Kemenkumham Lengkap', checked: true, wajib: true },
+        { label: 'KTP & NPWP Direktur / Pengurus', checked: true, wajib: true },
+        { label: 'SHGB Asli & Persetujuan Komisaris', checked: true, wajib: true },
+        { label: 'SP3K / Perjanjian Kredit Bank Mandiri', checked: true, wajib: true },
+        { label: 'Bukti PNBP HT Elektronik', checked: false, wajib: true }
+      ]
+    }
+  ],
+
+  // C. SDM (Absen, KPI, Jobdesk, Bonus Bulanan, Pinjaman, Denda, Raport t3, Bonus Kinerja)
+  staff: [
+    {
+      id: 'STF-02',
+      nama: 'Raka Pratama',
+      jobdesk: 'Staf PPAT & Lapangan BPN',
+      statusAbsenHariIni: 'Hadir (07:54 WIB • GPS Valid)',
+      checkedIn: true,
+      checkInTime: '07:54',
+      checkOutTime: '',
+      hariHadir: 21,
+      telatMenit: 18,
+      berkasHarian: 3,
+      berkasBulanan: 24,
+      targetBulanan: 25,
+      kpiMetrics: { sla: 88, output: 96, warkah: 92, disiplin: 90 },
+      raportCatatanT3: 'Sangat aktif mengejar penyelesaian HT Elektronik dan komunikasi baik dengan Bank Jatim & BNI. Perlu sedikit mempercepat tahap TTD klien.',
+      pinjamanSisa: 1500000,
+      cicilanBulanan: 500000,
+      dendaTotal: 71000,
+      dendaLogs: [
+        { date: '2026-12-09', jenis: 'Terlambat Presensi (18 mnt)', nominal: 36000 },
+        { date: '2026-12-24', jenis: 'Overdue SLA ORD-2026-101', nominal: 35000 }
+      ]
+    },
+    {
+      id: 'STF-03',
+      nama: 'Dina Safitri',
+      jobdesk: 'Drafter Akta & Notaris Senior',
+      statusAbsenHariIni: 'Hadir (07:45 WIB • GPS Valid)',
+      checkedIn: true,
+      checkInTime: '07:45',
+      checkOutTime: '',
+      hariHadir: 22,
+      telatMenit: 0,
+      berkasHarian: 4,
+      berkasBulanan: 31,
+      targetBulanan: 28,
+      kpiMetrics: { sla: 96, output: 100, warkah: 95, disiplin: 98 },
+      raportCatatanT3: 'Kinerja sangat konsisten tanpa keterlambatan presensi maupun drafting. Layak direkomendasikan Bonus Kinerja Tier Tertinggi.',
+      pinjamanSisa: 0,
+      cicilanBulanan: 0,
+      dendaTotal: 0,
+      dendaLogs: []
+    },
+    {
+      id: 'STF-04',
+      nama: 'Fajar Nugroho',
+      jobdesk: 'Staf Pajak (BPHTB / PPh)',
+      statusAbsenHariIni: 'Hadir (08:12 WIB • Telat 12 mnt)',
+      checkedIn: true,
+      checkInTime: '08:12',
+      checkOutTime: '',
+      hariHadir: 20,
+      telatMenit: 42,
+      berkasHarian: 2,
+      berkasBulanan: 18,
+      targetBulanan: 24,
+      kpiMetrics: { sla: 72, output: 75, warkah: 78, disiplin: 74 },
+      raportCatatanT3: 'Terjadi keterlambatan validasi BPHTB dan disiplin absensi menurun. Perlu pendampingan prioritas harian & evaluasi bulan depan.',
+      pinjamanSisa: 2400000,
+      cicilanBulanan: 600000,
+      dendaTotal: 144000,
+      dendaLogs: [
+        { date: '2026-12-03', jenis: 'Terlambat Presensi (42 mnt kumulatif)', nominal: 84000 },
+        { date: '2026-12-19', jenis: 'Warkah Belum Lengkap (SSPD)', nominal: 25000 },
+        { date: '2026-12-22', jenis: 'Overdue SLA ORD-2026-103', nominal: 35000 }
+      ]
+    },
+    {
+      id: 'STF-05',
+      nama: 'Nadia Kusuma',
+      jobdesk: 'Admin, Invoice & Finance',
+      statusAbsenHariIni: 'Hadir (07:58 WIB • GPS Valid)',
+      checkedIn: true,
+      checkInTime: '07:58',
+      checkOutTime: '',
+      hariHadir: 22,
+      telatMenit: 5,
+      berkasHarian: 5,
+      berkasBulanan: 29,
+      targetBulanan: 26,
+      kpiMetrics: { sla: 91, output: 94, warkah: 89, disiplin: 92 },
+      raportCatatanT3: 'Rekonsiliasi titipan pajak & penagihan invoice tertib. Tetap pertahankan akurasi pencatatan piutang per bank.',
+      pinjamanSisa: 500000,
+      cicilanBulanan: 250000,
+      dendaTotal: 10000,
+      dendaLogs: [
+        { date: '2026-12-14', jenis: 'Terlambat Presensi (5 mnt)', nominal: 10000 }
+      ]
+    }
+  ],
+
+  loanRequests: [
+    { id: 'LN-01', staffId: 'STF-04', staffName: 'Fajar Nugroho', date: '2026-12-21', jumlah: 1000000, tenor: 4, alasan: 'Biaya servis kendaraan operasional', status: 'Menunggu' },
+    { id: 'LN-02', staffId: 'STF-02', staffName: 'Raka Pratama', date: '2026-11-10', jumlah: 2000000, tenor: 4, alasan: 'Kebutuhan keluarga', status: 'Disetujui' }
+  ]
+};
+
+let state = loadState();
+let chartInstances = {};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// =============================================================================
+// 2. HELPERS (FORMAT RUPIAH, DATE, KPI, REMINDERS)
+// =============================================================================
+const TODAY = '2026-12-26';
+
+function rp(num) {
+  const n = Number(num) || 0;
+  return 'Rp ' + n.toLocaleString('id-ID');
+}
+
+function diffDays(targetYMD, baseYMD = TODAY) {
+  const t = new Date(targetYMD + 'T00:00:00');
+  const b = new Date(baseYMD + 'T00:00:00');
+  return Math.round((t - b) / 86400000);
+}
+
+function getAllReminders() {
+  const list = [];
+  state.orders.forEach(o => {
+    if (o.status === 'Selesai') return;
+    o.steps.forEach((s, idx) => {
+      if (s.done) return;
+      const d = diffDays(s.due);
+      if (d <= 3) {
+        list.push({
+          orderId: o.id, klien: o.klien, bank: o.bank, picId: o.picId, picName: o.picName,
+          stepName: s.name, stepIdx: idx, due: s.due, daysLeft: d,
+          severity: d < 0 ? 'overdue' : d === 0 ? 'today' : 'soon'
+        });
+      }
+    });
+  });
+  return list.sort((a, b) => a.daysLeft - b.daysLeft);
+}
+
+function calcKpiScore(s) {
+  const m = s.kpiMetrics;
+  return Math.round((m.sla * 0.30) + (m.output * 0.30) + (m.warkah * 0.20) + (m.disiplin * 0.20));
+}
+
+function getKpiTier(score) {
+  if (score >= 90) return { label: 'Sangat Baik', color: 'emerald', mult: state.kpiConfig.tierMultiplier.SangatBaik, grade: 'A' };
+  if (score >= 80) return { label: 'Baik', color: 'sky', mult: state.kpiConfig.tierMultiplier.Baik, grade: 'B' };
+  if (score >= 70) return { label: 'Cukup', color: 'amber', mult: state.kpiConfig.tierMultiplier.Cukup, grade: 'C' };
+  return { label: 'Perlu Pembinaan', color: 'rose', mult: state.kpiConfig.tierMultiplier.Kurang, grade: 'D' };
+}
+
+function calcStaffBonus(s) {
+  const score = calcKpiScore(s);
+  const tier = getKpiTier(score);
+  const bonusBulanan = s.berkasBulanan * state.kpiConfig.monthlyRegularBonusPerBerkas;
+  const bonusKinerja = Math.round(state.kpiConfig.baseBonusPerStaff * tier.mult);
+  const totalPotongan = s.dendaTotal + s.cicilanBulanan;
+  const net = bonusBulanan + bonusKinerja - totalPotongan;
+  return { score, tier, bonusBulanan, bonusKinerja, totalPotongan, net };
+}
+
+function toast(msg, type = 'info') {
+  const wrap = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  const border = type === 'success' ? '#22c55e' : type === 'danger' ? '#f43f5e' : type === 'amber' ? '#f59e0b' : '#38bdf8';
+  el.className = 'toast-msg';
+  el.style.borderLeftColor = border;
+  el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : type === 'danger' ? 'alert-octagon' : 'info'}" class="w-4 h-4 shrink-0" style="color:${border}"></i><span>${msg}</span>`;
+  wrap.appendChild(el);
+  if (window.lucide) lucide.createIcons();
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(6px)'; el.style.transition = 'all .25s'; setTimeout(() => el.remove(), 260); }, 3200);
+}
+
+function destroyCharts() {
+  Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch (e) {} });
+  chartInstances = {};
+}
+
+// =============================================================================
+// 3. NAVIGATION & ROLE SWITCHING
+// =============================================================================
+const OWNER_NAV = [
+  { group: 'Monitoring & Evaluasi (Owner)', items: [
+    { id: 'owner_dashboard', icon: 'layout-dashboard', label: 'Control & Evaluate Center', badge: () => { const n = getAllReminders().filter(r => r.severity === 'overdue').length; return n ? [n, 'bg-rose-100 text-rose-700'] : null; } },
+    { id: 'owner_approvals', icon: 'check-square', label: 'Persetujuan & Kontrol', badge: () => { const n = state.overtimeRequests.filter(x => x.status === 'Menunggu').length + state.taxRequests.filter(x => x.status === 'Menunggu').length + state.loanRequests.filter(x => x.status === 'Menunggu').length; return n ? [n, 'bg-amber-100 text-amber-800'] : null; } }
+  ]},
+  { group: 'A. Proses Kerja (Poin 1–10)', items: [
+    { id: 'a_master', icon: 'database', label: '1–2. Master Data & Vault' },
+    { id: 'a_proses', icon: 'git-branch', label: '3–4. Proses, SLA & Reminder' },
+    { id: 'a_renker', icon: 'calendar-check-2', label: '5. Renker, Tunggakan & Lembur' },
+    { id: 'a_progress', icon: 'bar-chart-3', label: '6. Laporan Progres / Bank' },
+    { id: 'a_invoice', icon: 'receipt', label: '7. Laporan Invoice' },
+    { id: 'a_keuangan', icon: 'wallet', label: '8. Keuangan, Pajak & Piutang' },
+    { id: 'a_tandaterima', icon: 'file-signature', label: '9. Tanda Terima Asli' },
+    { id: 'a_minuta', icon: 'archive', label: '10. Penyimpanan Minuta' }
+  ]},
+  { group: 'B. Pembuatan Akta', items: [
+    { id: 'b_akta', icon: 'file-text', label: 'Template & Standar Warkah' }
+  ]},
+  { group: 'C. SDM & Raport KPI', items: [
+    { id: 'c_sdm', icon: 'users', label: 'Absen, Jobdesk & Pinjaman' },
+    { id: 'c_kpi', icon: 'award', label: 'KPI, Denda, Raport t3 & Bonus' }
+  ]}
+];
+
+const STAFF_NAV = [
+  { group: 'Workspace Karyawan', items: [
+    { id: 'staff_home', icon: 'home', label: 'Beranda, Absen & Renker' },
+    { id: 'staff_tasks', icon: 'list-checks', label: 'Tugas & Step Saya', badge: () => { const n = getAllReminders().filter(r => r.picId === state.currentStaffId && r.severity === 'overdue').length; return n ? [n, 'bg-rose-100 text-rose-700'] : null; } }
+  ]},
+  { group: 'Eksekusi Aspek A & B', items: [
+    { id: 'a_master', icon: 'database', label: 'Master Data & Vault File' },
+    { id: 'b_akta', icon: 'file-text', label: 'Buat Akta & Cek Warkah' },
+    { id: 'staff_ops', icon: 'folder-plus', label: 'Dana Pajak, Resi & Minuta' }
+  ]},
+  { group: 'Kinerja & Hak Saya (C)', items: [
+    { id: 'staff_kpi', icon: 'trending-up', label: 'Raport KPI, Bonus & Pinjaman' }
+  ]}
+];
+
+function switchRole(role) {
+  state.role = role;
+  if (role === 'owner' && state.activeTab.startsWith('staff_')) state.activeTab = 'owner_dashboard';
+  if (role === 'staff' && state.activeTab.startsWith('owner_')) state.activeTab = 'staff_home';
+  if (role === 'staff' && (state.activeTab === 'c_sdm' || state.activeTab === 'c_kpi' || state.activeTab === 'a_keuangan')) state.activeTab = 'staff_kpi';
+  saveState();
+  renderChrome();
+  renderView();
+  toast(role === 'owner' ? 'Beralih ke Sisi Notaris (Owner — Monitoring & Kontrol)' : 'Beralih ke Sisi Karyawan (Pelaksana Tugas)', role === 'owner' ? 'info' : 'success');
+}
+
+function changeStaffPersona(id) {
+  state.currentStaffId = id;
+  saveState();
+  renderChrome();
+  renderView();
+}
+
+function navigate(tabId) {
+  state.activeTab = tabId;
+  saveState();
+  toggleMobileMenu(false);
+  renderChrome();
+  renderView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleMobileMenu(force) {
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('mobile-backdrop');
+  const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+  sb.classList.toggle('open', open);
+  bd.classList.toggle('hidden', !open);
+}
+
+function triggerPortalSplash() {
+  const el = document.getElementById('portal-splash');
+  el.classList.add('show');
+  setTimeout(() => { el.classList.remove('show'); }, 1500);
+}
+
+function renderChrome() {
+  // Role pill state
+  const btnO = document.getElementById('btn-role-owner');
+  const btnS = document.getElementById('btn-role-staff');
+  const sel = document.getElementById('staff-persona-select');
+
+  if (state.role === 'owner') {
+    btnO.className = 'role-pill-btn active-owner';
+    btnS.className = 'role-pill-btn';
+    sel.classList.add('hidden');
+  } else {
+    btnO.className = 'role-pill-btn';
+    btnS.className = 'role-pill-btn active-staff';
+    sel.classList.remove('hidden');
+    sel.innerHTML = state.staff.map(s => `<option value="${s.id}" ${s.id === state.currentStaffId ? 'selected' : ''}>${s.nama}</option>`).join('');
+  }
+
+  // Reminder dot
+  const overdueCount = getAllReminders().filter(r => r.severity === 'overdue').length;
+  document.getElementById('header-reminder-dot').classList.toggle('hidden', overdueCount === 0);
+
+  // Sidebar User Card
+  const userCard = document.getElementById('sidebar-user-card');
+  if (state.role === 'owner') {
+    userCard.innerHTML = `
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-slate-900 to-sky-700 text-white font-display font-bold text-xs flex items-center justify-center shrink-0">NT</div>
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-slate-900 truncate">Hendra Wijaya, S.H., M.Kn.</div>
+          <div class="text-[10.5px] font-semibold text-sky-700 flex items-center gap-1"><i data-lucide="crown" class="w-3 h-3"></i> Notaris / Owner</div>
+        </div>
+      </div>
+      <div class="mt-2.5 flex items-center justify-between text-[10.5px] text-slate-500 pt-2 border-t border-slate-200/70">
+        <span>Mode Akses</span>
+        <span class="font-bold text-sky-700">Kontrol &amp; Evaluasi</span>
+      </div>`;
+  } else {
+    const st = state.staff.find(x => x.id === state.currentStaffId) || state.staff[0];
+    userCard.innerHTML = `
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-600 to-teal-500 text-white font-display font-bold text-xs flex items-center justify-center shrink-0">${st.nama.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-slate-900 truncate">${st.nama}</div>
+          <div class="text-[10.5px] font-semibold text-emerald-700 truncate">${st.jobdesk}</div>
+        </div>
+      </div>
+      <div class="mt-2.5 flex items-center justify-between text-[10.5px] text-slate-500 pt-2 border-t border-slate-200/70">
+        <span>Presensi</span>
+        <span class="font-bold text-emerald-700">${st.checkedIn ? (st.checkOutTime ? 'Pulang ' + st.checkOutTime : 'Masuk ' + st.checkInTime) : 'Belum Absen'}</span>
+      </div>`;
+  }
+
+  // Sidebar Menu
+  const navData = state.role === 'owner' ? OWNER_NAV : STAFF_NAV;
+  document.getElementById('sidebar-nav').innerHTML = navData.map(g => `
+    <div class="nav-section-label">${g.group}</div>
+    ${g.items.map(it => {
+      const b = it.badge ? it.badge() : null;
+      return `<button class="nav-item ${state.activeTab === it.id ? 'active' : ''}" onclick="navigate('${it.id}')">
+        <span class="flex items-center gap-2.5 min-w-0"><i data-lucide="${it.icon}" class="w-4 h-4 shrink-0"></i><span class="truncate">${it.label}</span></span>
+        ${b ? `<span class="nav-badge ${b[1]}">${b[0]}</span>` : ''}
+      </button>`;
+    }).join('')}
+  `).join('');
+
+  if (window.lucide) lucide.createIcons();
+}
+
+// =============================================================================
+// 4. VIEW RENDERERS (ALL ASPECTS A, B, C + OWNER & STAFF PORTALS)
+// =============================================================================
+function renderView() {
+  destroyCharts();
+  const root = document.getElementById('app-content');
+  root.classList.remove('view-animate');
+  void root.offsetWidth;
+  root.classList.add('view-animate');
+
+  switch (state.activeTab) {
+    case 'owner_dashboard': root.innerHTML = viewOwnerDashboard(); initOwnerCharts(); break;
+    case 'owner_approvals': root.innerHTML = viewOwnerApprovals(); break;
+    case 'a_master': root.innerHTML = viewAMasterVault(); break;
+    case 'a_proses': root.innerHTML = viewAProses(); break;
+    case 'a_renker': root.innerHTML = viewARenker(); break;
+    case 'a_progress': root.innerHTML = viewAProgress(); initProgressCharts(); break;
+    case 'a_invoice': root.innerHTML = viewAInvoice(); break;
+    case 'a_keuangan': root.innerHTML = viewAKeuangan(); break;
+    case 'a_tandaterima': root.innerHTML = viewATandaTerima(); break;
+    case 'a_minuta': root.innerHTML = viewAMinuta(); break;
+    case 'b_akta': root.innerHTML = viewBAkta(); break;
+    case 'c_sdm': root.innerHTML = viewCSdm(); break;
+    case 'c_kpi': root.innerHTML = viewCKpi(); initKpiChart(); break;
+    case 'staff_home': root.innerHTML = viewStaffHome(); break;
+    case 'staff_tasks': root.innerHTML = viewStaffTasks(); break;
+    case 'staff_ops': root.innerHTML = viewStaffOps(); break;
+    case 'staff_kpi': root.innerHTML = viewStaffKpi(); initStaffRadarChart(); break;
+    default: root.innerHTML = viewOwnerDashboard(); initOwnerCharts();
+  }
+  if (window.lucide) lucide.createIcons();
+}
+
+// ---- OWNER DASHBOARD: RESULT, MONITORING, CONTROL, EVALUATE ----
+function viewOwnerDashboard() {
+  const reminders = getAllReminders();
+  const overdue = reminders.filter(r => r.severity === 'overdue');
+  const activeOrders = state.orders.filter(o => o.status !== 'Selesai');
+  const paidInv = state.invoices.filter(i => i.status === 'Terbayar').reduce((a, b) => a + b.jumlah, 0);
+  const arBalance = state.invoices.filter(i => i.status !== 'Terbayar').reduce((a, b) => a + b.jumlah, 0);
+  const taxFloat = state.taxDeposits.reduce((a, b) => a + (b.titipanMasuk - b.sudahDisetor), 0);
+  const avgKpi = Math.round(state.staff.reduce((a, s) => a + calcKpiScore(s), 0) / state.staff.length);
+  const pendingApprovals = state.overtimeRequests.filter(x=>x.status==='Menunggu').length + state.taxRequests.filter(x=>x.status==='Menunggu').length + state.loanRequests.filter(x=>x.status==='Menunggu').length;
+  const savedStorage = state.vaultFiles.reduce((a, f) => a + f.sizeMb * (f.refs - 1), 0).toFixed(1);
+
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Result, Monitoring, Control &amp; Evaluate</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan eksekutif SIM-DA seluruh aspek (A. Proses Kerja, B. Akta/Warkah, C. SDM &amp; KPI) • Sabtu, 26 Des 2026</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="g-btn g-btn-outline" onclick="openReminderDrawer()"><i data-lucide="bell-ring" class="w-4 h-4 text-rose-500"></i> ${overdue.length} Overdue</button>
+        <button class="g-btn g-btn-primary" onclick="navigate('owner_approvals')"><i data-lucide="check-square" class="w-4 h-4"></i> Approval (${pendingApprovals})</button>
+      </div>
+    </div>
+
+    <!-- 4 PILLAR KPI CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 mb-5">
+      <div class="g-card g-card-hover p-4 cursor-pointer" onclick="navigate('a_proses')">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Monitoring Berkas</span>
+          <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="folder-kanban" class="w-4 h-4"></i></div>
+        </div>
+        <div class="mt-2 font-display text-2xl font-extrabold text-slate-900">${activeOrders.length} <span class="text-xs font-semibold text-slate-400">/ ${state.orders.length} order</span></div>
+        <div class="mt-1.5 flex items-center gap-1.5 text-[11.5px] font-semibold ${overdue.length ? 'text-rose-600' : 'text-emerald-600'}">
+          <i data-lucide="${overdue.length ? 'alert-triangle' : 'check-circle-2'}" class="w-3.5 h-3.5"></i> ${overdue.length} step lewat due date
+        </div>
+      </div>
+
+      <div class="g-card g-card-hover p-4 cursor-pointer" onclick="navigate('a_keuangan')">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Result Invoice &amp; Piutang</span>
+          <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="banknote" class="w-4 h-4"></i></div>
+        </div>
+        <div class="mt-2 font-display text-xl font-extrabold text-slate-900">${rp(paidInv)}</div>
+        <div class="mt-1.5 text-[11.5px] font-semibold text-amber-700">Piutang berjalan: ${rp(arBalance)}</div>
+      </div>
+
+      <div class="g-card g-card-hover p-4 cursor-pointer" onclick="navigate('a_keuangan')">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Control Titipan Pajak</span>
+          <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="landmark" class="w-4 h-4"></i></div>
+        </div>
+        <div class="mt-2 font-display text-xl font-extrabold text-slate-900">${rp(taxFloat)}</div>
+        <div class="mt-1.5 text-[11.5px] font-semibold text-slate-500">Sisa saldo titipan pajak per bank</div>
+      </div>
+
+      <div class="g-card g-card-hover p-4 cursor-pointer" onclick="navigate('c_kpi')">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Evaluate KPI Tim</span>
+          <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="award" class="w-4 h-4"></i></div>
+        </div>
+        <div class="mt-2 font-display text-2xl font-extrabold text-slate-900">${avgKpi}<span class="text-xs font-semibold text-slate-400"> / 100</span></div>
+        <div class="mt-1.5 text-[11.5px] font-semibold text-sky-700">Hemat storage vault: ${savedStorage} MB (A.2)</div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+      <div class="g-card p-4 lg:col-span-2">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display font-bold text-sm text-slate-900">Monitoring Progres Order per Bank (A.6)</h2>
+          <button class="text-xs font-bold text-sky-600 hover:underline" onclick="navigate('a_progress')">Detail Laporan →</button>
+        </div>
+        <div class="relative h-64"><canvas id="chart-owner-bank"></canvas></div>
+      </div>
+      <div class="g-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display font-bold text-sm text-slate-900">Siklus Invoice (A.7)</h2>
+          <button class="text-xs font-bold text-sky-600 hover:underline" onclick="navigate('a_invoice')">Kelola →</button>
+        </div>
+        <div class="relative h-64"><canvas id="chart-owner-invoice"></canvas></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ACTIONABLE GRID: ESCALATION & EVALUASI TIM -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="g-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display font-bold text-sm text-slate-900 flex items-center gap-2"><i data-lucide="alert-circle" class="w-4 h-4 text-rose-500"></i> Peringatan Dini SLA (Control)</h2>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">${reminders.length} prioritas</span>
+        </div>
+        <div class="space-y-2.5">
+          ${reminders.slice(0, 4).map(r => `
+            <div class="p-3 rounded-xl border ${r.severity==='overdue'?'border-rose-200 bg-rose-50/50':'border-amber-200 bg-amber-50/50'} flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${r.orderId} • ${r.klien} <span class="text-slate-500 font-medium">(${r.bank})</span></div>
+                <div class="text-[11.5px] text-slate-600 truncate">${r.stepName} • PIC: <strong>${r.picName}</strong></div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="inline-block text-[10.5px] font-bold px-2 py-0.5 rounded-full ${r.severity==='overdue'?'bg-rose-600 text-white':'bg-amber-500 text-white'}">${r.daysLeft<0 ? Math.abs(r.daysLeft)+'h telat' : r.daysLeft===0 ? 'Hari ini' : 'H-'+r.daysLeft}</span>
+                <button onclick="sendWaReminder('${r.picName}','${r.orderId}','${r.stepName}')" class="block mt-1 text-[10.5px] font-bold text-sky-700 hover:underline">Ingatkan WA</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="g-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display font-bold text-sm text-slate-900 flex items-center gap-2"><i data-lucide="users-round" class="w-4 h-4 text-sky-600"></i> Evaluasi Cepat KPI Tim (C)</h2>
+          <button class="text-xs font-bold text-sky-600 hover:underline" onclick="navigate('c_kpi')">Buka Raport t3 →</button>
+        </div>
+        <div class="space-y-2.5">
+          ${state.staff.map(s => {
+            const b = calcStaffBonus(s);
+            return `<div class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${s.nama}</div>
+                <div class="text-[11px] text-slate-500 truncate">${s.jobdesk} • ${s.berkasBulanan}/${s.targetBulanan} berkas</div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="w-20 hidden sm:block">
+                  <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-${b.tier.color}-500" style="width:${b.score}%"></div></div>
+                </div>
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-${b.tier.color}-50 text-${b.tier.color}-700 border border-${b.tier.color}-200">${b.score} (${b.tier.grade})</span>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function initOwnerCharts() {
+  const banks = [...new Set(state.orders.map(o => o.bank))];
+  const bankDone = banks.map(b => state.orders.filter(o => o.bank === b && o.status === 'Selesai').length);
+  const bankProg = banks.map(b => state.orders.filter(o => o.bank === b && o.status !== 'Selesai').length);
+
+  const c1 = document.getElementById('chart-owner-bank');
+  if (c1) {
+    chartInstances.ownerBank = new Chart(c1, {
+      type: 'bar',
+      data: {
+        labels: banks,
+        datasets: [
+          { label: 'Berjalan', data: bankProg, backgroundColor: '#0284c7', borderRadius: 6 },
+          { label: 'Selesai', data: bankDone, backgroundColor: '#16a34a', borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+  }
+
+  const c2 = document.getElementById('chart-owner-invoice');
+  if (c2) {
+    const invTerbit = state.invoices.filter(i => i.status === 'Terbit').reduce((a, b) => a + b.jumlah, 0);
+    const invCetak = state.invoices.filter(i => i.status === 'Tercetak/Tertagih').reduce((a, b) => a + b.jumlah, 0);
+    const invBayar = state.invoices.filter(i => i.status === 'Terbayar').reduce((a, b) => a + b.jumlah, 0);
+    chartInstances.ownerInv = new Chart(c2, {
+      type: 'doughnut',
+      data: {
+        labels: ['Terbit', 'Tercetak/Tertagih', 'Terbayar'],
+        datasets: [{ data: [invTerbit, invCetak, invBayar], backgroundColor: ['#f59e0b', '#0284c7', '#16a34a'], borderWidth: 2, borderColor: '#fff' }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+}
+
+// ---- OWNER APPROVALS (CONTROL CENTER) ----
+function viewOwnerApprovals() {
+  const otPend = state.overtimeRequests.filter(x => x.status === 'Menunggu');
+  const taxPend = state.taxRequests.filter(x => x.status === 'Menunggu');
+  const loanPend = state.loanRequests.filter(x => x.status === 'Menunggu');
+
+  return `
+    <div class="mb-5">
+      <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Pusat Persetujuan &amp; Kontrol Notaris</h1>
+      <p class="text-xs sm:text-sm text-slate-500">Approve/Tolak pengajuan lembur (A.5), permintaan dana pajak/non-pajak (A.8), dan pinjaman karyawan (C).</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Lembur -->
+      <div class="g-card p-4">
+        <h2 class="font-display font-bold text-sm text-slate-900 mb-3 flex items-center justify-between">
+          <span>Lembur (A.5)</span><span class="nav-badge bg-amber-100 text-amber-800">${otPend.length} menunggu</span>
+        </h2>
+        <div class="space-y-2.5">
+          ${state.overtimeRequests.map(x => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+              <div class="flex justify-between text-xs font-bold"><span>${x.staffName}</span><span class="text-sky-700">${x.hours} jam</span></div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${x.date} • ${x.reason}</div>
+              <div class="mt-2 flex items-center justify-between">
+                <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${x.status==='Disetujui'?'bg-emerald-100 text-emerald-700':x.status==='Ditolak'?'bg-rose-100 text-rose-700':'bg-amber-100 text-amber-800'}">${x.status}</span>
+                ${x.status==='Menunggu' ? `<div class="flex gap-1.5">
+                  <button class="g-btn g-btn-success py-1 px-2 text-[11px]" onclick="decideApproval('overtime','${x.id}','Disetujui')">Setuju</button>
+                  <button class="g-btn g-btn-danger py-1 px-2 text-[11px]" onclick="decideApproval('overtime','${x.id}','Ditolak')">Tolak</button>
+                </div>` : ''}
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- Pajak & Non Pajak -->
+      <div class="g-card p-4">
+        <h2 class="font-display font-bold text-sm text-slate-900 mb-3 flex items-center justify-between">
+          <span>Dana Pajak/Non-Pajak (A.8)</span><span class="nav-badge bg-amber-100 text-amber-800">${taxPend.length} menunggu</span>
+        </h2>
+        <div class="space-y-2.5">
+          ${state.taxRequests.map(x => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+              <div class="flex justify-between text-xs font-bold"><span>${x.jenis}: ${x.bank}</span><span class="text-slate-900">${rp(x.jumlah)}</span></div>
+              <div class="text-[11px] text-slate-600 mt-0.5">${x.nama}</div>
+              <div class="text-[10.5px] text-slate-500">Pemohon: ${x.pemohon} • Due: <strong>${x.dueDate}</strong></div>
+              <div class="mt-2 flex items-center justify-between">
+                <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${x.status==='Disetujui'||x.status==='Dicairkan'?'bg-emerald-100 text-emerald-700':x.status==='Ditolak'?'bg-rose-100 text-rose-700':'bg-amber-100 text-amber-800'}">${x.status}</span>
+                ${x.status==='Menunggu' ? `<div class="flex gap-1.5">
+                  <button class="g-btn g-btn-success py-1 px-2 text-[11px]" onclick="decideApproval('tax','${x.id}','Disetujui')">Setuju</button>
+                  <button class="g-btn g-btn-danger py-1 px-2 text-[11px]" onclick="decideApproval('tax','${x.id}','Ditolak')">Tolak</button>
+                </div>` : ''}
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- Pinjaman Karyawan -->
+      <div class="g-card p-4">
+        <h2 class="font-display font-bold text-sm text-slate-900 mb-3 flex items-center justify-between">
+          <span>Pinjaman Karyawan (C)</span><span class="nav-badge bg-amber-100 text-amber-800">${loanPend.length} menunggu</span>
+        </h2>
+        <div class="space-y-2.5">
+          ${state.loanRequests.map(x => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+              <div class="flex justify-between text-xs font-bold"><span>${x.staffName}</span><span class="text-rose-700">${rp(x.jumlah)}</span></div>
+              <div class="text-[11px] text-slate-600 mt-0.5">${x.alasan} • Tenor ${x.tenor} bln (${rp(Math.round(x.jumlah/x.tenor))}/bln)</div>
+              <div class="mt-2 flex items-center justify-between">
+                <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${x.status==='Disetujui'?'bg-emerald-100 text-emerald-700':x.status==='Ditolak'?'bg-rose-100 text-rose-700':'bg-amber-100 text-amber-800'}">${x.status}</span>
+                ${x.status==='Menunggu' ? `<div class="flex gap-1.5">
+                  <button class="g-btn g-btn-success py-1 px-2 text-[11px]" onclick="decideApproval('loan','${x.id}','Disetujui')">Setuju</button>
+                  <button class="g-btn g-btn-danger py-1 px-2 text-[11px]" onclick="decideApproval('loan','${x.id}','Ditolak')">Tolak</button>
+                </div>` : ''}
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ---- A.1 & A.2: SINGLE-ENTRY MASTER DATA & STORAGE DEDUPLICATION VAULT ----
+function viewAMasterVault() {
+  const totalSize = state.vaultFiles.reduce((a, f) => a + f.sizeMb, 0).toFixed(1);
+  const withoutDedup = state.vaultFiles.reduce((a, f) => a + f.sizeMb * f.refs, 0).toFixed(1);
+  const savedMb = (withoutDedup - totalSize).toFixed(1);
+  const pct = withoutDedup > 0 ? Math.round((savedMb / withoutDedup) * 100) : 0;
+
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">A.1–A.2 Efisiensi Inputan &amp; Vault Anti-Duplikat</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Input 1x identitas klien/objek untuk dipakai di semua modul (Order, Akta, Invoice, Pajak, Minuta) &amp; 1 file dipakai lintas proses.</p>
+      </div>
+      <div class="flex gap-2">
+        <button class="g-btn g-btn-primary" onclick="openAddMasterModal()"><i data-lucide="plus" class="w-4 h-4"></i> Input Master 1x</button>
+        <button class="g-btn g-btn-outline" onclick="simulateDedupUpload()"><i data-lucide="upload-cloud" class="w-4 h-4"></i> Uji Deteksi Duplikat</button>
+      </div>
+    </div>
+
+    <!-- Storage Efficiency Strip -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-5">
+      <div class="g-card p-4 border-l-4 border-l-sky-500">
+        <div class="text-[11px] font-bold uppercase text-slate-500">Total File Unik (A.2)</div>
+        <div class="mt-1 font-display text-2xl font-extrabold text-slate-900">${state.vaultFiles.length} <span class="text-xs font-semibold text-slate-500">(${totalSize} MB)</span></div>
+      </div>
+      <div class="g-card p-4 border-l-4 border-l-slate-400">
+        <div class="text-[11px] font-bold uppercase text-slate-500">Jika Tanpa Deduplikasi</div>
+        <div class="mt-1 font-display text-2xl font-extrabold text-slate-600">${withoutDedup} MB</div>
+      </div>
+      <div class="g-card p-4 border-l-4 border-l-emerald-500 bg-emerald-50/30">
+        <div class="text-[11px] font-bold uppercase text-emerald-700">Storage Dihemat</div>
+        <div class="mt-1 font-display text-2xl font-extrabold text-emerald-700">${savedMb} MB <span class="text-xs font-bold">(${pct}% efisien)</span></div>
+      </div>
+    </div>
+
+    <!-- A.1 Master Table -->
+    <div class="g-card mb-5 overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="font-display font-bold text-sm text-slate-900">A.1 Single-Entry Master Data Klien &amp; Objek</h2>
+        <span class="text-[11px] font-semibold text-slate-500">${state.masters.length} entitas aktif</span>
+      </div>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Klien / Badan Hukum</th><th>NIK / NPWP</th><th>Bank &amp; Objek</th><th>Otomatis Terhubung Ke (No Re-input)</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.masters.map(m => `
+              <tr>
+                <td class="font-mono text-[11px] font-bold text-sky-700">${m.id}</td>
+                <td><div class="font-bold text-slate-900">${m.nama}</div><div class="text-[11px] text-slate-500">${m.hp}</div></td>
+                <td class="font-mono text-[11px]"><div>NIK: ${m.nik}</div><div class="text-slate-500">NPWP: ${m.npwp}</div></td>
+                <td><span class="inline-block text-[10.5px] font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700">${m.bank}</span><div class="text-[11px] text-slate-600 mt-0.5">${m.objek}</div></td>
+                <td><div class="flex flex-wrap gap-1">${m.linkedUsage.map(u => `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">${u}</span>`).join('')}</div></td>
+                <td><button class="g-btn g-btn-outline py-1 px-2 text-[11px]" onclick="useMasterInAkta('${m.id}')"><i data-lucide="file-text" class="w-3 h-3"></i> Pakai Akta</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- A.2 Vault Files -->
+    <div class="g-card overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="font-display font-bold text-sm text-slate-900">A.2 Single-File Vault (Standar Nama B + Hash Deduplikasi)</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead>
+            <tr><th>Nama File Standar</th><th>Jenis</th><th>Ukuran</th><th>Hash ID</th><th>Dipakai Ulang</th><th>Pengunggah</th></tr>
+          </thead>
+          <tbody>
+            ${state.vaultFiles.map(f => `
+              <tr>
+                <td class="font-mono text-[11px] font-bold text-slate-800">${f.fileName}</td>
+                <td><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100">${f.docType}</span></td>
+                <td>${f.sizeMb} MB</td>
+                <td class="font-mono text-[11px] text-slate-500">${f.hash}</td>
+                <td><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${f.refs}× referensi</span></td>
+                <td class="text-slate-600">${f.uploadedBy} (${f.date})</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ---- A.3 & A.4: DUEDATE & REMINDER PER-STEP ----
+function viewAProses() {
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">A.3–A.4 Due Date &amp; Reminder Proses Per-Step</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Klik centang pada tiap step untuk simulasi penyelesaian &amp; pembaruan reminder otomatis.</p>
+      </div>
+      <button class="g-btn g-btn-outline" onclick="openReminderDrawer()"><i data-lucide="bell-ring" class="w-4 h-4 text-amber-600"></i> Buka Pusat Reminder</button>
+    </div>
+
+    <div class="space-y-4">
+      ${state.orders.map(o => {
+        const doneCount = o.steps.filter(s => s.done).length;
+        const pct = Math.round((doneCount / o.steps.length) * 100);
+        return `
+          <div class="g-card p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono text-xs font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">${o.id}</span>
+                  <span class="font-display font-bold text-sm text-slate-900">${o.klien}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${o.bank}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${o.proses}</span>
+                </div>
+                <div class="text-[11.5px] text-slate-500 mt-1">PIC: <strong>${o.picName}</strong> • Status: <strong>${o.status}</strong></div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="text-right">
+                  <div class="text-xs font-extrabold text-slate-900">${pct}%</div>
+                  <div class="w-24 h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-sky-500 to-emerald-500" style="width:${pct}%"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 mt-3">
+              ${o.steps.map((s, idx) => {
+                const d = diffDays(s.due);
+                const badge = s.done
+                  ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">Selesai ${s.doneDate}</span>`
+                  : d < 0
+                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white">Telat ${Math.abs(d)}h</span>`
+                    : d === 0
+                      ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500 text-white">Hari ini</span>`
+                      : d <= 3
+                        ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Reminder H-${d}</span>`
+                        : `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">Due ${s.due}</span>`;
+                return `
+                  <label class="p-2.5 rounded-xl border ${s.done?'border-emerald-200 bg-emerald-50/40':d<0?'border-rose-200 bg-rose-50/40':'border-slate-200 bg-white'} flex items-start gap-2.5 cursor-pointer hover:shadow-sm transition">
+                    <input type="checkbox" ${s.done?'checked':''} onchange="toggleOrderStep('${o.id}', ${idx})" class="mt-0.5 accent-sky-600 w-4 h-4 shrink-0" />
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-semibold ${s.done?'line-through text-slate-500':'text-slate-900'}">${idx+1}. ${s.name}</div>
+                      <div class="mt-1 flex items-center justify-between gap-1 flex-wrap">${badge}${!s.done && d<=3 ? `<button type="button" onclick="event.preventDefault();sendWaReminder('${o.picName}','${o.id}','${s.name}')" class="text-[10px] font-bold text-sky-700 hover:underline">WA</button>`:''}</div>
+                    </div>
+                  </label>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+// ---- A.5: RENKER HARIAN / TUNGGAKAN / LEMBUR ----
+function viewARenker() {
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">A.5 Renker Harian, Tunggakan &amp; Lembur</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Rencana kerja harian staf, eskalasi tunggakan proses, serta persetujuan lembur.</p>
+      </div>
+      <button class="g-btn g-btn-primary" onclick="openAddTaskModal()"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Renker</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="g-card p-4 lg:col-span-2">
+        <h2 class="font-display font-bold text-sm text-slate-900 mb-3">Daftar Renker &amp; Tunggakan (26 Des 2026)</h2>
+        <div class="table-wrap">
+          <table class="g-table">
+            <thead><tr><th>Staf</th><th>Uraian Pekerjaan</th><th>Tipe</th><th>Est.</th><th>Status</th></tr></thead>
+            <tbody>
+              ${state.dailyTasks.map(t => `
+                <tr>
+                  <td class="font-semibold text-slate-900 whitespace-nowrap">${t.staffName}</td>
+                  <td>${t.title}</td>
+                  <td><span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${t.tipe==='Tunggakan'?'bg-rose-100 text-rose-700':'bg-sky-100 text-sky-700'}">${t.tipe}</span></td>
+                  <td>${t.estimasiJam} jam</td>
+                  <td>
+                    <select onchange="updateTaskStatus('${t.id}', this.value)" class="text-[11.5px] font-semibold border border-slate-200 rounded-lg px-2 py-1 bg-white">
+                      <option ${t.status==='Pending'?'selected':''}>Pending</option>
+                      <option ${t.status==='Berjalan'?'selected':''}>Berjalan</option>
+                      <option ${t.status==='Selesai'?'selected':''}>Selesai</option>
+                    </select>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="g-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display font-bold text-sm text-slate-900">Pengajuan Lembur</h2>
+          <button class="text-[11px] font-bold text-sky-600 hover:underline" onclick="openAddOvertimeModal()">+ Ajukan</button>
+        </div>
+        <div class="space-y-2.5">
+          ${state.overtimeRequests.map(x => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+              <div class="flex justify-between text-xs font-bold"><span>${x.staffName}</span><span>${x.hours} jam</span></div>
+              <div class="text-[11px] text-slate-600 mt-0.5">${x.date} — ${x.reason}</div>
+              <div class="mt-2 flex items-center justify-between">
+                <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${x.status==='Disetujui'?'bg-emerald-100 text-emerald-700':x.status==='Ditolak'?'bg-rose-100 text-rose-700':'bg-amber-100 text-amber-800'}">${x.status}</span>
+                ${state.role==='owner' && x.status==='Menunggu' ? `<div class="flex gap-1"><button class="g-btn g-btn-success py-0.5 px-2 text-[10.5px]" onclick="decideApproval('overtime','${x.id}','Disetujui')">ACC</button><button class="g-btn g-btn-danger py-0.5 px-2 text-[10.5px]" onclick="decideApproval('overtime','${x.id}','Ditolak')">Tolak</button></div>` : ''}
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ---- A.6: LAPORAN PROGRESS PERBULAN / PERPROSES / PERBANK ----
+function viewAProgress() {
+  const banks = ['SEMUA', ...new Set(state.orders.map(o => o.bank))];
+  const months = ['SEMUA', ...new Set(state.orders.map(o => o.month))];
+  const procs = ['SEMUA', ...new Set(state.orders.map(o => o.proses))];
+
+  const filtered = state.orders.filter(o =>
+    (state.filterBank === 'SEMUA' || o.bank === state.filterBank) &&
+    (state.filterMonth === 'SEMUA' || o.month === state.filterMonth) &&
+    (state.filterProcess === 'SEMUA' || o.proses === state.filterProcess)
+  );
+
+  return `
+    <div class="mb-4">
+      <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">A.6 Laporan Progress Pekerjaan</h1>
+      <p class="text-xs sm:text-sm text-slate-500">Filter dinamis per bulan, per proses akta, dan per bank mitra.</p>
+    </div>
+
+    <div class="g-card p-3.5 mb-4 flex flex-wrap items-end gap-3">
+      <div class="w-40"><label class="text-[11px] font-bold text-slate-500">Bulan</label><select class="g-input mt-1" onchange="state.filterMonth=this.value;renderView()">${months.map(m => `<option ${state.filterMonth===m?'selected':''}>${m}</option>`).join('')}</select></div>
+      <div class="w-44"><label class="text-[11px] font-bold text-slate-500">Bank Mitra</label><select class="g-input mt-1" onchange="state.filterBank=this.value;renderView()">${banks.map(b => `<option ${state.filterBank===b?'selected':''}>${b}</option>`).join('')}</select></div>
+      <div class="w-44"><label class="text-[11px] font-bold text-slate-500">Jenis Proses</label><select class="g-input mt-1" onchange="state.filterProcess=this.value;renderView()">${procs.map(p => `<option ${state.filterProcess===p?'selected':''}>${p}</option>`).join('')}</select></div>
+      <button class="g-btn g-btn-outline" onclick="state.filterMonth='SEMUA';state.filterBank='SEMUA';state.filterProcess='SEMUA';renderView()">Reset Filter</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <div class="g-card p-4">
+        <h2 class="font-display font-bold text-sm mb-3">Progres per Proses</h2>
+        <div class="relative h-56"><canvas id="chart-prog-proc"></canvas></div>
+      </div>
+      <div class="g-card p-4">
+        <h2 class="font-display font-bold text-sm mb-3">Progres per Bank</h2>
+        <div class="relative h-56"><canvas id="chart-prog-bank"></canvas></div>
+      </div>
+    </div>
+
+    <div class="g-card overflow-hidden">
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th>Order</th><th>Bulan</th><th>Bank</th><th>Proses</th><th>Klien</th><th>PIC</th><th>Capaian Step</th><th>Status</th></tr></thead>
+          <tbody>
+            ${filtered.map(o => {
+              const d = o.steps.filter(s => s.done).length;
+              const pct = Math.round((d / o.steps.length) * 100);
+              return `<tr>
+                <td class="font-mono text-[11px] font-bold text-sky-700">${o.id}</td>
+                <td>${o.month}</td>
+                <td><span class="font-bold text-slate-800">${o.bank}</span></td>
+                <td>${o.proses}</td>
+                <td>${o.klien}</td>
+                <td>${o.picName}</td>
+                <td><div class="flex items-center gap-2"><div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-sky-500" style="width:${pct}%"></div></div><span class="text-[11px] font-bold">${d}/${o.steps.length}</span></div></td>
+                <td><span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${o.status==='Selesai'?'bg-emerald-100 text-emerald-700':'bg-sky-100 text-sky-700'}">${o.status}</span></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function initProgressCharts() {
+  const procs = [...new Set(state.orders.map(o => o.proses))];
+  const pCounts = procs.map(p => state.orders.filter(o => o.proses === p).length);
+  const c1 = document.getElementById('chart-prog-proc');
+  if (c1) chartInstances.pProc = new Chart(c1, { type: 'bar', data: { labels: procs, datasets: [{ label: 'Jumlah Order', data: pCounts, backgroundColor: '#06b6d4', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
+
+  const banks = [...new Set(state.orders.map(o => o.bank))];
+  const bAvg = banks.map(b => {
+    const arr = state.orders.filter(o => o.bank === b);
+    return Math.round(arr.reduce((sum, o) => sum + (o.steps.filter(s => s.done).length / o.steps.length) * 100, 0) / arr.length);
+  });
+  const c2 = document.getElementById('chart-prog-bank');
+  if (c2) chartInstances.pBank = new Chart(c2, { type: 'bar', data: { labels: banks, datasets: [{ label: 'Rata-rata % Selesai', data: bAvg, backgroundColor: '#0284c7', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } } });
+}
+
+// ---- A.7: LAPORAN INVOICE ----
+function viewAInvoice() {
+  const sumTerbit = state.invoices.filter(i => i.status === 'Terbit').reduce((a, b) => a + b.jumlah, 0);
+  const sumCetak = state.invoices.filter(i => i.status === 'Tercetak/Tertagih').reduce((a, b) => a + b.jumlah, 0);
+  const sumBayar = state.invoices.filter(i => i.status === 'Terbayar').reduce((a, b) => a + b.jumlah, 0);
+
+  return `
+    <div class="mb-5">
+      <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">A.7 Laporan Invoice (Terbit / Tercetak-Tertagih / Terbayar)</h1>
+      <p class="text-xs sm:text-sm text-slate-500">Ubah status siklus tagihan secara langsung dan cetak pratinjau invoice klien.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-5">
+      <div class="g-card p-4 border-l-4 border-l-amber-500"><div class="text-[11px] font-bold text-slate-500 uppercase">Invoice Terbit</div><div class="font-display text-xl font-extrabold text-slate-900 mt-1">${rp(sumTerbit)}</div></div>
+      <div class="g-card p-4 border-l-4 border-l-sky-500"><div class="text-[11px] font-bold text-slate-500 uppercase">Tercetak / Tertagih</div><div class="font-display text-xl font-extrabold text-slate-900 mt-1">${rp(sumCetak)}</div></div>
+      <div class="g-card p-4 border-l-4 border-l-emerald-500"><div class="text-[11px] font-bold text-slate-500 uppercase">Sudah Terbayar</div><div class="font-display text-xl font-extrabold text-emerald-700 mt-1">${rp(sumBayar)}</div></div>
+    </div>
+
+    <div class="g-card overflow-hidden">
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th>No. Invoice</th><th>Order</th><th>Klien &amp; Bank</th><th>Tanggal</th><th>Nominal</th><th>Status Siklus</th><th>Aksi</th></tr></thead>
+          <tbody>
+            ${state.invoices.map(inv => `
+              <tr>
+                <td class="font-mono text-xs font-bold text-slate-900">${inv.id}</td>
+                <td class="font-mono text-[11px] text-sky-700">${inv.orderId}</td>
+                <td><div class="font-bold text-slate-900">${inv.klien}</div><div class="text-[11px] text-slate-500">${inv.bank}</div></td>
+                <td>${inv.tanggal}</td>
+                <td class="font-bold text-slate-900">${rp(inv.jumlah)}</td>
+                <td>
+                  <select onchange="updateInvoiceStatus('${inv.id}', this.value)" class="text-[11.5px] font-bold border border-slate-200 rounded-lg px-2 py-1 ${inv.status==='Terbayar'?'bg-emerald-50 text-emerald-700':inv.status==='Tercetak/Tertagih'?'bg-sky-50 text-sky-700':'bg-amber-50 text-amber-800'}">
+                    <option ${inv.status==='Terbit'?'selected':''}>Terbit</option>
+                    <option ${inv.status==='Tercetak/Tertagih'?'selected':''}>Tercetak/Tertagih</option>
+                    <option ${inv.status==='Terbayar'?'selected':''}>Terbayar</option>
+                  </select>
+                </td>
+                <td><button class="g-btn g-btn-outline py-1 px-2 text-[11px]" onclick="printInvoice('${inv.id}')"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ---- A.8: LAPORAN KEUANGAN KELUAR (4 SUB-POIN) ----
+function viewAKeuangan() {
+  const totalExp = state.expenses.reduce((a, b) => a + b.jumlah, 0);
+  const totalTaxIn = state.taxDeposits.reduce((a, b) => a + b.titipanMasuk, 0);
+  const totalTaxPaid = state.taxDeposits.reduce((a, b) => a + b.sudahDisetor, 0);
+  const totalAr = state.invoices.filter(i => i.status !== 'Terbayar').reduce((a, b) => a + b.jumlah, 0);
+
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">A.8 Laporan Keuangan Keluar, Pajak &amp; Piutang</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Rekap pengeluaran, permintaan pajak &amp; non-pajak + due date, titipan pajak/bln/bank, dan saldo piutang/bln/bank.</p>
+      </div>
+      <button class="g-btn g-btn-primary" onclick="openAddExpenseModal()"><i data-lucide="plus" class="w-4 h-4"></i> Catat Pengeluaran</button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
+      <div class="g-card p-4"><div class="text-[11px] font-bold text-slate-500 uppercase">Rekap Pengeluaran</div><div class="font-display text-lg font-extrabold text-slate-900 mt-1">${rp(totalExp)}</div></div>
+      <div class="g-card p-4"><div class="text-[11px] font-bold text-slate-500 uppercase">Titipan Pajak Masuk</div><div class="font-display text-lg font-extrabold text-sky-700 mt-1">${rp(totalTaxIn)}</div></div>
+      <div class="g-card p-4"><div class="text-[11px] font-bold text-slate-500 uppercase">Sisa Titipan Belum Setor</div><div class="font-display text-lg font-extrabold text-amber-700 mt-1">${rp(totalTaxIn - totalTaxPaid)}</div></div>
+      <div class="g-card p-4"><div class="text-[11px] font-bold text-slate-500 uppercase">Saldo Piutang Invoice</div><div class="font-display text-lg font-extrabold text-rose-700 mt-1">${rp(totalAr)}</div></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <!-- 1. Rekap Pengeluaran -->
+      <div class="g-card overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 font-display font-bold text-sm">#1 Rekap Pengeluaran</div>
+        <div class="table-wrap">
+          <table class="g-table">
+            <thead><tr><th>Tanggal</th><th>Kategori</th><th>Uraian</th><th>Jumlah</th></tr></thead>
+            <tbody>
+              ${state.expenses.map(e => `<tr><td class="whitespace-nowrap">${e.date}</td><td><span class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-slate-100">${e.kategori}</span></td><td>${e.uraian}</td><td class="font-bold whitespace-nowrap">${rp(e.jumlah)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. Permintaan Pajak & Non-Pajak + Due Date -->
+      <div class="g-card overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 font-display font-bold text-sm flex justify-between items-center">
+          <span>#2 Permintaan Pajak &amp; Non-Pajak</span>
+          <button class="text-[11px] font-bold text-sky-600" onclick="openAddTaxReqModal()">+ Ajukan</button>
+        </div>
+        <div class="table-wrap">
+          <table class="g-table">
+            <thead><tr><th>Jenis</th><th>Keterangan</th><th>Due Date</th><th>Jumlah</th><th>Status</th></tr></thead>
+            <tbody>
+              ${state.taxRequests.map(r => `<tr>
+                <td><span class="text-[10.5px] font-bold px-2 py-0.5 rounded ${r.jenis==='Pajak'?'bg-amber-100 text-amber-800':'bg-sky-100 text-sky-700'}">${r.jenis}</span></td>
+                <td><div class="font-semibold">${r.nama}</div><div class="text-[10.5px] text-slate-500">${r.bank} • ${r.pemohon}</div></td>
+                <td class="whitespace-nowrap font-bold ${diffDays(r.dueDate)<0?'text-rose-600':'text-slate-700'}">${r.dueDate}</td>
+                <td class="font-bold whitespace-nowrap">${rp(r.jumlah)}</td>
+                <td><span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${r.status==='Menunggu'?'bg-amber-100 text-amber-800':'bg-emerald-100 text-emerald-700'}">${r.status}</span></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- 3. Rekap Titipan Pajak / bln / bank -->
+      <div class="g-card overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 font-display font-bold text-sm">#3 Rekap Titipan Pajak / Bulan / Bank</div>
+        <div class="table-wrap">
+          <table class="g-table">
+            <thead><tr><th>Bulan</th><th>Bank</th><th>Masuk</th><th>Disetor</th><th>Sisa Saldo</th></tr></thead>
+            <tbody>
+              ${state.taxDeposits.map(d => {
+                const sisa = d.titipanMasuk - d.sudahDisetor;
+                return `<tr><td>${d.month}</td><td class="font-bold">${d.bank}</td><td>${rp(d.titipanMasuk)}</td><td class="text-emerald-700">${rp(d.sudahDisetor)}</td><td class="font-bold ${sisa>0?'text-amber-700':'text-slate-400'}">${rp(sisa)}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. Saldo Piutang / bln / bank -->
+      <div class="g-card overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 font-display font-bold text-sm">#4 Saldo Piutang / Bulan / Bank</div>
+        <div class="table-wrap">
+          <table class="g-table">
+            <thead><tr><th>Bulan</th><th>Bank</th><th>Order / Klien</th><th>Status</th><th>Piutang</th></tr></thead>
+            <tbody>
+              ${state.invoices.filter(i => i.status !== 'Terbayar').map(i => `
+                <tr><td>${i.month}</td><td class="font-bold">${i.bank}</td><td>${i.klien}</td><td><span class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700">${i.status}</span></td><td class="font-bold text-rose-700">${rp(i.jumlah)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ---- A.9: TANDA TERIMA ASLI DOKUMEN ----
+function viewATandaTerima() {
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">A.9 Tanda Terima Asli Dokumen Selesai Proses</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Nomor resi otomatis, bukti serah terima asli, dan pratinjau cetak.</p>
+      </div>
+      <button class="g-btn g-btn-primary" onclick="openAddReceiptModal()"><i data-lucide="file-plus-2" class="w-4 h-4"></i> Buat Tanda Terima</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      ${state.receipts.map(r => `
+        <div class="g-card p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">${r.id}</span>
+              <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">${r.status}</span>
+            </div>
+            <div class="font-bold text-sm text-slate-900">${r.penerima}</div>
+            <div class="text-[11.5px] text-slate-500">${r.tanggal} • Bank: <strong>${r.bank}</strong> • Ref: ${r.orderId}</div>
+            <pre class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11.5px] font-sans whitespace-pre-wrap text-slate-700">${r.dokumen}</pre>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-[11px] text-slate-500">Petugas: <strong>${r.petugas}</strong></span>
+            <button class="g-btn g-btn-outline py-1 px-2.5 text-[11.5px]" onclick="printReceipt('${r.id}')"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Resi</button>
+          </div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+// ---- A.10: PENYIMPANAN MINUTA ----
+function viewAMinuta() {
+  const q = (state.searchQuery || '').toLowerCase();
+  const rows = state.minutas.filter(m => !q || `${m.noAkta} ${m.klien} ${m.kotakBulan} ${m.noKotak} ${m.noLemari} ${m.ruang}`.toLowerCase().includes(q));
+
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">A.10 Penyimpanan Minuta</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Struktur lokasi fisik: <strong>Kotak Bulan / No. Kotak / No. Lemari / Ruang Penyimpanan</strong>.</p>
+      </div>
+      <button class="g-btn g-btn-primary" onclick="openAddMinutaModal()"><i data-lucide="archive" class="w-4 h-4"></i> Registrasi Minuta</button>
+    </div>
+
+    <div class="g-card p-3.5 mb-4 flex flex-wrap items-center gap-3">
+      <div class="relative flex-1 min-w-[200px]">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+        <input class="g-input pl-9" placeholder="Cari No Akta, Klien, No Kotak, Lemari, atau Ruang..." value="${state.searchQuery}" oninput="state.searchQuery=this.value;renderView()" />
+      </div>
+    </div>
+
+    <div class="g-card overflow-hidden">
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th>No. Akta</th><th>Klien</th><th>Kotak Bulan</th><th>No. Kotak</th><th>No. Lemari</th><th>Ruang Penyimpanan</th><th>Status</th></tr></thead>
+          <tbody>
+            ${rows.map(m => `
+              <tr>
+                <td class="font-mono font-bold text-sky-700">${m.noAkta}</td>
+                <td><div class="font-bold text-slate-900">${m.klien}</div><div class="text-[11px] text-slate-500">${m.tanggalAkta}</div></td>
+                <td>${m.kotakBulan}</td>
+                <td><span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${m.noKotak}</span></td>
+                <td><span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100">${m.noLemari}</span></td>
+                <td>${m.ruang}</td>
+                <td><span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${m.statusFisik==='Tersimpan Rapi'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-800'}">${m.statusFisik}</span></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ---- B: PEMBUATAN AKTA (TEMPLATE & STANDARISASI WARKAH) ----
+function viewBAkta() {
+  const tpl = state.aktaTemplates[0];
+  const mast = state.masters[0];
+  const filledPreview = tpl.body
+    .replace('{{NOMOR_AKTA}}', '46')
+    .replace('{{NAMA}}', mast.nama)
+    .replace('{{NIK}}', mast.nik)
+    .replace('{{NPWP}}', mast.npwp)
+    .replace('{{ALAMAT}}', mast.alamat)
+    .replace('{{OBJEK}}', mast.objek)
+    .replace('{{BANK}}', mast.bank)
+    .replace('{{NILAI_TRANSAKSI}}', mast.nilaiTransaksi.toLocaleString('id-ID'));
+
+  return `
+    <div class="mb-5">
+      <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">B. Pembuatan Akta — Template &amp; Standarisasi Warkah</h1>
+      <p class="text-xs sm:text-sm text-slate-500">Auto-fill template akta langsung dari Master Data (A.1) dan checklist kelengkapan warkah standar.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- B.1 Template Auto-Fill -->
+      <div class="g-card p-4">
+        <h2 class="font-display font-bold text-sm text-slate-900 mb-3 flex items-center gap-2"><i data-lucide="file-code-2" class="w-4 h-4 text-sky-600"></i> #1 Generator Template Akta (Auto-Fill)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+          <div>
+            <label class="text-[11px] font-bold text-slate-500">Pilih Template</label>
+            <select id="akta-tpl-select" class="g-input mt-1" onchange="updateAktaPreview()">
+              ${state.aktaTemplates.map(t => `<option value="${t.id}">${t.nama}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-500">Sumber Master Data (A.1)</label>
+            <select id="akta-master-select" class="g-input mt-1" onchange="updateAktaPreview()">
+              ${state.masters.map(m => `<option value="${m.id}">${m.nama} (${m.bank})</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <textarea id="akta-preview-box" rows="12" class="g-input font-mono text-[11.5px] leading-relaxed bg-slate-50">${filledPreview}</textarea>
+        <div class="mt-3 flex justify-end gap-2">
+          <button class="g-btn g-btn-outline" onclick="copyAktaPreview()"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Draf</button>
+          <button class="g-btn g-btn-primary" onclick="toast('Draf akta berhasil disimpan ke antrian TTD (simulasi).','success')"><i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Draf</button>
+        </div>
+      </div>
+
+      <!-- B.2 Standarisasi Warkah -->
+      <div class="g-card p-4">
+        <h2 class="font-display font-bold text-sm text-slate-900 mb-3 flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-600"></i> #2 Standarisasi Warkah</h2>
+        <div class="space-y-4">
+          ${state.warkahChecklists.map((w, wIdx) => {
+            const done = w.items.filter(i => i.checked).length;
+            const pct = Math.round((done / w.items.length) * 100);
+            return `
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div>
+                    <div class="text-xs font-bold text-slate-900">${w.orderId} • ${w.jenis}</div>
+                    <div class="text-[10.5px] font-mono text-sky-700">Format: ${w.formatKode}_[JENIS_DOK].pdf</div>
+                  </div>
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${pct===100?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-800'}">${pct}%</span>
+                </div>
+                <div class="space-y-1.5">
+                  ${w.items.map((it, iIdx) => `
+                    <label class="flex items-center gap-2 text-xs cursor-pointer">
+                      <input type="checkbox" ${it.checked?'checked':''} onchange="toggleWarkahItem(${wIdx},${iIdx})" class="accent-emerald-600 w-3.5 h-3.5" />
+                      <span class="${it.checked?'text-slate-500 line-through':'text-slate-800 font-medium'}">${it.label}</span>
+                    </label>`).join('')}
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ---- C.1: SDM (ABSEN, JOBDESK, BONUS BULANAN, PINJAMAN) ----
+function viewCSdm() {
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">C. SDM — Absen, Rekap Jobdesk, Bonus Bulanan &amp; Pinjaman</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Integrasi konsep presensi GPS GakaTaktis, beban kerja harian/bulanan per jobdesk, serta saldo pinjaman.</p>
+      </div>
+    </div>
+
+    <div class="g-card overflow-hidden mb-5">
+      <div class="px-4 py-3 border-b border-slate-200 font-display font-bold text-sm">Rekap Kehadiran, Pekerjaan / Hari / Bulan / Jobdesk &amp; Bonus Bulanan</div>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th>Karyawan</th><th>Jobdesk</th><th>Presensi Hari Ini</th><th>Hadir / Telat</th><th>Kerja Harian / Bln</th><th>Bonus Bulanan</th><th>Sisa Pinjaman</th></tr></thead>
+          <tbody>
+            ${state.staff.map(s => {
+              const b = calcStaffBonus(s);
+              return `<tr>
+                <td class="font-bold text-slate-900">${s.nama}</td>
+                <td>${s.jobdesk}</td>
+                <td><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${s.telatMenit>30?'bg-amber-100 text-amber-800':'bg-emerald-100 text-emerald-700'}">${s.statusAbsenHariIni}</span></td>
+                <td>${s.hariHadir} hr / <span class="${s.telatMenit>0?'text-rose-600 font-bold':'text-slate-500'}">${s.telatMenit} mnt</span></td>
+                <td><strong>${s.berkasHarian}</strong> / ${s.berkasBulanan} (target ${s.targetBulanan})</td>
+                <td class="font-bold text-emerald-700">${rp(b.bonusBulanan)}</td>
+                <td class="font-bold ${s.pinjamanSisa>0?'text-rose-700':'text-slate-400'}">${rp(s.pinjamanSisa)}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="g-card p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display font-bold text-sm">Riwayat &amp; Pengajuan Pinjaman Karyawan</h2>
+        <button class="g-btn g-btn-outline py-1 px-2.5 text-xs" onclick="openAddLoanModal()">+ Catat Pinjaman</button>
+      </div>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th>Tanggal</th><th>Karyawan</th><th>Alasan</th><th>Jumlah</th><th>Tenor / Cicilan</th><th>Status</th></tr></thead>
+          <tbody>
+            ${state.loanRequests.map(l => `<tr>
+              <td>${l.date}</td><td class="font-bold">${l.staffName}</td><td>${l.alasan}</td><td class="font-bold">${rp(l.jumlah)}</td>
+              <td>${l.tenor} bln (${rp(Math.round(l.jumlah/l.tenor))}/bln)</td>
+              <td><span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${l.status==='Disetujui'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-800'}">${l.status}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ---- C.2: KPI, DENDA2, RAPORT t3, & BONUS KINERJA BERDASARKAN KPI ----
+function viewCKpi() {
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">C. KPI, Denda, Raport Waktu (t3) &amp; Bonus Kinerja KPI</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Atur tarif dasar bonus kinerja KPI secara dinamis dan lihat perhitungan otomatis take-home insentif.</p>
+      </div>
+      <button class="g-btn g-btn-danger" onclick="openAddFineModal()"><i data-lucide="alert-octagon" class="w-4 h-4"></i> Catat Denda</button>
+    </div>
+
+    <!-- Formula Simulator Slider -->
+    <div class="g-card p-4 mb-5 bg-gradient-to-r from-slate-900 to-sky-950 text-white border-none">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Simulasi Bonus Kinerja Berdasarkan KPI (C)</div>
+          <div class="font-display font-bold text-base mt-0.5">Bonus Dasar: <span class="text-cyan-300">${rp(state.kpiConfig.baseBonusPerStaff)}</span> / staf</div>
+          <div class="text-[11px] text-slate-300 mt-1">Multiplier: A (≥90) = 1.5× • B (80–89) = 1.15× • C (70–79) = 0.75× • D (&lt;70) = 0.25×</div>
+        </div>
+        <div class="w-full sm:w-72">
+          <input type="range" min="500000" max="4000000" step="100000" value="${state.kpiConfig.baseBonusPerStaff}" oninput="state.kpiConfig.baseBonusPerStaff=Number(this.value);saveState();renderView()" class="w-full accent-cyan-400" />
+          <div class="flex justify-between text-[10.5px] text-slate-300"><span>Rp 500 rb</span><span>Rp 4,0 jt</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+      <div class="g-card p-4 lg:col-span-2">
+        <h2 class="font-display font-bold text-sm mb-3">Perbandingan Skor KPI Tim (Periode t3 / Triwulan IV)</h2>
+        <div class="relative h-60"><canvas id="chart-kpi-team"></canvas></div>
+      </div>
+      <div class="g-card p-4">
+        <h2 class="font-display font-bold text-sm mb-3">Rekap Denda-Denda (C)</h2>
+        <div class="space-y-2 max-h-60 overflow-y-auto">
+          ${state.staff.flatMap(s => s.dendaLogs.map(d => ({ ...d, nama: s.nama }))).map(d => `
+            <div class="p-2.5 rounded-lg border border-rose-200 bg-rose-50/40 flex justify-between items-center text-xs">
+              <div><div class="font-bold text-slate-900">${d.nama}</div><div class="text-[11px] text-slate-600">${d.date} • ${d.jenis}</div></div>
+              <div class="font-bold text-rose-700 shrink-0">-${rp(d.nominal)}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="g-card overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 font-display font-bold text-sm">Raport Pencapaian &amp; Penilaian KPI (Waktu t3) + Bonus Kinerja</div>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th>Karyawan</th><th>Skor &amp; Predikat</th><th>Bonus Bulanan</th><th>Bonus Kinerja KPI</th><th>Pot. Denda &amp; Pinjaman</th><th>Net Insentif</th><th>Catatan Raport t3</th></tr></thead>
+          <tbody>
+            ${state.staff.map(s => {
+              const b = calcStaffBonus(s);
+              return `<tr>
+                <td><div class="font-bold text-slate-900">${s.nama}</div><div class="text-[11px] text-slate-500">${s.jobdesk}</div></td>
+                <td><span class="font-extrabold px-2 py-0.5 rounded-lg bg-${b.tier.color}-50 text-${b.tier.color}-700 border border-${b.tier.color}-200">${b.score} • ${b.tier.label}</span></td>
+                <td>${rp(b.bonusBulanan)}</td>
+                <td class="font-bold text-sky-700">${rp(b.bonusKinerja)} <span class="text-[10px] text-slate-400">(${b.tier.mult}×)</span></td>
+                <td class="text-rose-700">-${rp(b.totalPotongan)}</td>
+                <td class="font-display font-extrabold text-emerald-700">${rp(Math.max(0, b.net))}</td>
+                <td class="max-w-[230px] text-[11px] text-slate-600">${s.raportCatatanT3}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function initKpiChart() {
+  const c = document.getElementById('chart-kpi-team');
+  if (!c) return;
+  chartInstances.kpiTeam = new Chart(c, {
+    type: 'bar',
+    data: {
+      labels: state.staff.map(s => s.nama.split(' ')[0]),
+      datasets: [
+        { label: 'SLA', data: state.staff.map(s => s.kpiMetrics.sla), backgroundColor: '#0284c7', borderRadius: 4 },
+        { label: 'Output', data: state.staff.map(s => s.kpiMetrics.output), backgroundColor: '#10b981', borderRadius: 4 },
+        { label: 'Warkah', data: state.staff.map(s => s.kpiMetrics.warkah), backgroundColor: '#6366f1', borderRadius: 4 },
+        { label: 'Disiplin', data: state.staff.map(s => s.kpiMetrics.disiplin), backgroundColor: '#f59e0b', borderRadius: 4 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { position: 'bottom' } } }
+  });
+}
+
+// =============================================================================
+// 5. STAFF PORTAL VIEWS (SISI KARYAWAN - PELAKSANA TUGAS)
+// =============================================================================
+function viewStaffHome() {
+  const st = state.staff.find(x => x.id === state.currentStaffId) || state.staff[0];
+  const myTasks = state.dailyTasks.filter(t => t.staffId === st.id);
+  const myRem = getAllReminders().filter(r => r.picId === st.id);
+  const b = calcStaffBonus(st);
+
+  return `
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Halo, ${st.nama.split(' ')[0]} 👋</h1>
+        <p class="text-xs sm:text-sm text-slate-500">${st.jobdesk} • Portal Pelaksana Tugas SIM-DA</p>
+      </div>
+      <div class="flex gap-2">
+        <button class="g-btn ${st.checkedIn && !st.checkOutTime ? 'g-btn-outline' : 'g-btn-success'}" onclick="staffClockToggle('${st.id}')">
+          <i data-lucide="map-pin" class="w-4 h-4"></i> ${st.checkedIn ? (st.checkOutTime ? 'Sudah Pulang' : 'Absen Pulang (GPS)') : 'Absen Masuk (GPS)'}
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
+      <div class="g-card p-4 border-l-4 border-l-emerald-500"><div class="text-[11px] font-bold text-slate-500 uppercase">Presensi Hari Ini</div><div class="text-sm font-bold text-slate-900 mt-1">${st.statusAbsenHariIni}</div></div>
+      <div class="g-card p-4 border-l-4 border-l-sky-500"><div class="text-[11px] font-bold text-slate-500 uppercase">Target Berkas Bln Ini</div><div class="font-display text-2xl font-extrabold mt-1">${st.berkasBulanan}<span class="text-xs text-slate-400">/${st.targetBulanan}</span></div></div>
+      <div class="g-card p-4 border-l-4 border-l-rose-500"><div class="text-[11px] font-bold text-slate-500 uppercase">Reminder Step Saya</div><div class="font-display text-2xl font-extrabold text-rose-600 mt-1">${myRem.length}</div></div>
+      <div class="g-card p-4 border-l-4 border-l-indigo-500"><div class="text-[11px] font-bold text-slate-500 uppercase">Skor KPI Sementara</div><div class="font-display text-2xl font-extrabold text-indigo-700 mt-1">${b.score} <span class="text-xs">(${b.tier.grade})</span></div></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="g-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display font-bold text-sm">Renker &amp; Tunggakan Saya Hari Ini</h2>
+          <button class="text-xs font-bold text-sky-600" onclick="openAddOvertimeModal()">+ Ajukan Lembur</button>
+        </div>
+        <div class="space-y-2.5">
+          ${myTasks.map(t => `
+            <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+              <div><div class="text-xs font-bold text-slate-900">${t.title}</div><div class="text-[11px] text-slate-500">${t.tipe} • Est. ${t.estimasiJam} jam</div></div>
+              <select onchange="updateTaskStatus('${t.id}', this.value)" class="text-[11px] font-semibold border border-slate-200 rounded-lg px-2 py-1 bg-white">
+                <option ${t.status==='Pending'?'selected':''}>Pending</option>
+                <option ${t.status==='Berjalan'?'selected':''}>Berjalan</option>
+                <option ${t.status==='Selesai'?'selected':''}>Selesai</option>
+              </select>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="g-card p-4">
+        <h2 class="font-display font-bold text-sm mb-3">Akses Cepat Pelaksana Tugas</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button class="p-3.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 text-left transition" onclick="navigate('staff_tasks')">
+            <i data-lucide="list-checks" class="w-5 h-5 text-sky-600 mb-1.5"></i>
+            <div class="text-xs font-bold">Update Step &amp; SLA</div>
+          </button>
+          <button class="p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 text-left transition" onclick="navigate('b_akta')">
+            <i data-lucide="file-text" class="w-5 h-5 text-emerald-600 mb-1.5"></i>
+            <div class="text-xs font-bold">Buat Akta &amp; Warkah</div>
+          </button>
+          <button class="p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 text-left transition" onclick="navigate('staff_ops')">
+            <i data-lucide="folder-plus" class="w-5 h-5 text-amber-600 mb-1.5"></i>
+            <div class="text-xs font-bold">Pajak, Resi &amp; Minuta</div>
+          </button>
+          <button class="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-left transition" onclick="navigate('staff_kpi')">
+            <i data-lucide="award" class="w-5 h-5 text-indigo-600 mb-1.5"></i>
+            <div class="text-xs font-bold">Raport &amp; Bonus Saya</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function viewStaffTasks() {
+  const myOrders = state.orders.filter(o => o.picId === state.currentStaffId);
+  return `
+    <div class="mb-4">
+      <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Tugas &amp; Step Saya</h1>
+      <p class="text-xs sm:text-sm text-slate-500">Menampilkan berkas yang ditugaskan kepada Anda beserta due date per step.</p>
+    </div>
+    <div class="space-y-4">
+      ${myOrders.length ? myOrders.map(o => `
+        <div class="g-card p-4">
+          <div class="font-bold text-sm text-slate-900 mb-2">${o.id} — ${o.klien} <span class="text-xs font-semibold text-sky-700">(${o.bank} • ${o.proses})</span></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            ${o.steps.map((s, idx) => `
+              <label class="p-2.5 rounded-xl border ${s.done?'border-emerald-200 bg-emerald-50/40':'border-slate-200'} flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" ${s.done?'checked':''} onchange="toggleOrderStep('${o.id}', ${idx})" class="accent-emerald-600 w-4 h-4" />
+                <div class="text-xs flex-1"><div class="${s.done?'line-through text-slate-500':'font-semibold'}">${s.name}</div><div class="text-[10.5px] text-slate-500">Due: ${s.due}</div></div>
+              </label>`).join('')}
+          </div>
+        </div>`).join('') : `<div class="g-card p-6 text-center text-slate-500">Belum ada order aktif untuk akun ini.</div>`}
+    </div>
+  `;
+}
+
+function viewStaffOps() {
+  return `
+    <div class="mb-4">
+      <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Operasional: Dana Pajak, Tanda Terima &amp; Minuta</h1>
+      <p class="text-xs sm:text-sm text-slate-500">Aksi cepat karyawan untuk mengajukan biaya pajak/non-pajak, menerbitkan tanda terima asli, dan menyimpan minuta.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="g-card p-5 flex flex-col justify-between">
+        <div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3"><i data-lucide="landmark" class="w-5 h-5"></i></div>
+          <h3 class="font-display font-bold text-sm">Ajukan Dana Pajak / Non-Pajak</h3>
+          <p class="text-xs text-slate-500 mt-1">Kirim permintaan BPHTB, PPh, PNBP beserta due date ke Notaris.</p>
+        </div>
+        <button class="g-btn g-btn-primary mt-4 w-full" onclick="openAddTaxReqModal()">Buat Pengajuan</button>
+      </div>
+      <div class="g-card p-5 flex flex-col justify-between">
+        <div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3"><i data-lucide="file-signature" class="w-5 h-5"></i></div>
+          <h3 class="font-display font-bold text-sm">Tanda Terima Dokumen Asli</h3>
+          <p class="text-xs text-slate-500 mt-1">Buat nomor resi serah terima SHM/Salinan Akta &amp; cetak bukti.</p>
+        </div>
+        <button class="g-btn g-btn-success mt-4 w-full" onclick="openAddReceiptModal()">Buat Resi</button>
+      </div>
+      <div class="g-card p-5 flex flex-col justify-between">
+        <div>
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3"><i data-lucide="archive" class="w-5 h-5"></i></div>
+          <h3 class="font-display font-bold text-sm">Input Lokasi Fisik Minuta</h3>
+          <p class="text-xs text-slate-500 mt-1">Catat Kotak Bulan, No. Kotak, No. Lemari, dan Ruang Khasanah.</p>
+        </div>
+        <button class="g-btn g-btn-outline mt-4 w-full" onclick="openAddMinutaModal()">Registrasi Minuta</button>
+      </div>
+    </div>
+  `;
+}
+
+function viewStaffKpi() {
+  const st = state.staff.find(x => x.id === state.currentStaffId) || state.staff[0];
+  const b = calcStaffBonus(st);
+
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Raport KPI, Bonus &amp; Pinjaman Saya</h1>
+        <p class="text-xs sm:text-sm text-slate-500">${st.nama} • Periode Evaluasi t3 (Triwulan IV 2026)</p>
+      </div>
+      <button class="g-btn g-btn-outline" onclick="openAddLoanModal()"><i data-lucide="wallet" class="w-4 h-4"></i> Ajukan Pinjaman</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+      <div class="g-card p-4">
+        <h2 class="font-display font-bold text-sm mb-2">Radar Pencapaian KPI Saya</h2>
+        <div class="relative h-60"><canvas id="chart-staff-radar"></canvas></div>
+      </div>
+      <div class="g-card p-4 lg:col-span-2 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 uppercase">Skor Akhir &amp; Predikat</span>
+            <span class="text-sm font-extrabold px-3 py-1 rounded-full bg-${b.tier.color}-100 text-${b.tier.color}-700">${b.score} / 100 • ${b.tier.label}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10.5px] text-slate-500 font-bold">Bonus Bulanan</div><div class="font-bold text-sm mt-0.5">${rp(b.bonusBulanan)}</div></div>
+            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200"><div class="text-[10.5px] text-sky-700 font-bold">Bonus Kinerja KPI</div><div class="font-bold text-sm text-sky-800 mt-0.5">${rp(b.bonusKinerja)}</div></div>
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><div class="text-[10.5px] text-rose-700 font-bold">Denda + Cicilan</div><div class="font-bold text-sm text-rose-800 mt-0.5">-${rp(b.totalPotongan)}</div></div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[10.5px] text-emerald-700 font-bold">Estimasi Diterima</div><div class="font-extrabold text-sm text-emerald-800 mt-0.5">${rp(Math.max(0, b.net))}</div></div>
+          </div>
+          <div class="mt-4 p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 text-xs text-slate-700">
+            <strong class="text-indigo-900">Catatan Evaluasi Notaris (t3):</strong> ${st.raportCatatanT3}
+          </div>
+        </div>
+        <div class="mt-3 text-[11px] text-slate-500">Sisa Pinjaman: <strong>${rp(st.pinjamanSisa)}</strong> (Cicilan ${rp(st.cicilanBulanan)}/bln)</div>
+      </div>
+    </div>
+  `;
+}
+
+function initStaffRadarChart() {
+  const st = state.staff.find(x => x.id === state.currentStaffId) || state.staff[0];
+  const c = document.getElementById('chart-staff-radar');
+  if (!c) return;
+  chartInstances.staffRadar = new Chart(c, {
+    type: 'radar',
+    data: {
+      labels: ['Ketepatan SLA', 'Output Berkas', 'Akurasi Warkah', 'Disiplin Absen'],
+      datasets: [{ label: st.nama, data: [st.kpiMetrics.sla, st.kpiMetrics.output, st.kpiMetrics.warkah, st.kpiMetrics.disiplin], backgroundColor: 'rgba(16,185,129,0.2)', borderColor: '#10b981', borderWidth: 2, pointBackgroundColor: '#059669' }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } }
+  });
+}
+
+// =============================================================================
+// 6. INTERACTIVE ACTIONS, MODALS & PRINT PREVIEWS
+// =============================================================================
+function openModal(title, bodyHtml, footerHtml) {
+  document.getElementById('modal-title').innerHTML = title;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  document.getElementById('modal-footer').innerHTML = footerHtml || `<button class="g-btn g-btn-outline" onclick="closeModal()">Tutup</button>`;
+  const m = document.getElementById('app-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+  if (window.lucide) lucide.createIcons();
+}
+function closeModal() {
+  const m = document.getElementById('app-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+}
+
+function openReminderDrawer() {
+  const list = getAllReminders();
+  document.getElementById('reminder-drawer-body').innerHTML = list.length ? list.map(r => `
+    <div class="p-3 rounded-xl border ${r.severity==='overdue'?'border-rose-200 bg-rose-50/70':'border-amber-200 bg-amber-50/70'}">
+      <div class="flex justify-between items-start gap-2">
+        <div class="font-bold text-xs text-slate-900">${r.orderId} • ${r.klien}</div>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${r.severity==='overdue'?'bg-rose-600 text-white':'bg-amber-500 text-white'}">${r.daysLeft<0?Math.abs(r.daysLeft)+'h telat':r.daysLeft===0?'Hari ini':'H-'+r.daysLeft}</span>
+      </div>
+      <div class="text-[11.5px] text-slate-700 mt-1">${r.stepName}</div>
+      <div class="text-[11px] text-slate-500 mt-0.5">${r.bank} • PIC: ${r.picName} • Due: ${r.due}</div>
+      <button class="g-btn g-btn-outline py-1 px-2 text-[10.5px] mt-2" onclick="sendWaReminder('${r.picName}','${r.orderId}','${r.stepName}')"><i data-lucide="send" class="w-3 h-3 text-emerald-600"></i> Kirim Reminder WA</button>
+    </div>`).join('') : `<div class="text-center text-slate-500 text-xs py-10">Semua step aman dan sesuai jadwal!</div>`;
+  const d = document.getElementById('reminder-drawer');
+  d.classList.remove('hidden'); d.classList.add('flex');
+  if (window.lucide) lucide.createIcons();
+}
+function closeReminderDrawer() {
+  const d = document.getElementById('reminder-drawer');
+  d.classList.add('hidden'); d.classList.remove('flex');
+}
+
+function sendWaReminder(pic, orderId, step) {
+  toast(`Reminder WhatsApp dikirim ke ${pic} untuk ${orderId} (${step}).`, 'success');
+}
+
+function toggleOrderStep(orderId, idx) {
+  const o = state.orders.find(x => x.id === orderId);
+  if (!o) return;
+  const s = o.steps[idx];
+  s.done = !s.done;
+  s.doneDate = s.done ? TODAY : '';
+  o.status = o.steps.every(x => x.done) ? 'Selesai' : 'Berjalan';
+  saveState(); renderChrome(); renderView();
+  toast(s.done ? `Step "${s.name}" selesai.` : `Step "${s.name}" dibuka kembali.`, s.done ? 'success' : 'info');
+}
+
+function decideApproval(type, id, decision) {
+  if (type === 'overtime') {
+    const x = state.overtimeRequests.find(i => i.id === id);
+    if (x) x.status = decision;
+  } else if (type === 'tax') {
+    const x = state.taxRequests.find(i => i.id === id);
+    if (x) x.status = decision;
+  } else if (type === 'loan') {
+    const x = state.loanRequests.find(i => i.id === id);
+    if (x) {
+      x.status = decision;
+      if (decision === 'Disetujui') {
+        const st = state.staff.find(s => s.id === x.staffId);
+        if (st) { st.pinjamanSisa += x.jumlah; st.cicilanBulanan = Math.round(st.pinjamanSisa / Math.max(1, x.tenor)); }
+      }
+    }
+  }
+  saveState(); renderChrome(); renderView();
+  toast(`Pengajuan berhasil diubah menjadi: ${decision}`, decision === 'Disetujui' ? 'success' : 'danger');
+}
+
+function updateTaskStatus(id, val) {
+  const t = state.dailyTasks.find(x => x.id === id);
+  if (t) { t.status = val; saveState(); toast(`Status tugas diperbarui: ${val}`, 'success'); }
+}
+
+function updateInvoiceStatus(id, val) {
+  const inv = state.invoices.find(x => x.id === id);
+  if (inv) { inv.status = val; if (val === 'Tercetak/Tertagih') inv.printed = true; saveState(); renderView(); toast(`Status invoice ${id}: ${val}`, 'success'); }
+}
+
+function toggleWarkahItem(wIdx, iIdx) {
+  state.warkahChecklists[wIdx].items[iIdx].checked = !state.warkahChecklists[wIdx].items[iIdx].checked;
+  saveState(); renderView();
+}
+
+function updateAktaPreview() {
+  const tplId = document.getElementById('akta-tpl-select').value;
+  const mId = document.getElementById('akta-master-select').value;
+  const tpl = state.aktaTemplates.find(t => t.id === tplId) || state.aktaTemplates[0];
+  const m = state.masters.find(x => x.id === mId) || state.masters[0];
+  document.getElementById('akta-preview-box').value = tpl.body
+    .replace('{{NOMOR_AKTA}}', '46').replace('{{NAMA}}', m.nama).replace('{{NIK}}', m.nik)
+    .replace('{{NPWP}}', m.npwp).replace('{{ALAMAT}}', m.alamat).replace('{{OBJEK}}', m.objek)
+    .replace('{{BANK}}', m.bank).replace('{{NILAI_TRANSAKSI}}', m.nilaiTransaksi.toLocaleString('id-ID'));
+}
+
+function copyAktaPreview() {
+  const ta = document.getElementById('akta-preview-box');
+  ta.select();
+  try { navigator.clipboard.writeText(ta.value); } catch (e) { document.execCommand('copy'); }
+  toast('Draf akta berhasil disalin ke clipboard.', 'success');
+}
+
+function useMasterInAkta(masterId) {
+  navigate('b_akta');
+  setTimeout(() => {
+    const sel = document.getElementById('akta-master-select');
+    if (sel) { sel.value = masterId; updateAktaPreview(); }
+  }, 60);
+}
+
+function simulateDedupUpload() {
+  const f = state.vaultFiles[0];
+  f.refs += 1;
+  saveState(); renderView();
+  toast(`Deteksi duplikat! File "${f.fileName}" sudah ada — sistem menautkan referensi (${f.refs}×) tanpa menggandakan storage.`, 'success');
+}
+
+function staffClockToggle(staffId) {
+  const st = state.staff.find(x => x.id === staffId);
+  if (!st) return;
+  if (!st.checkedIn) {
+    st.checkedIn = true; st.checkInTime = '08:00'; st.statusAbsenHariIni = 'Hadir (08:00 WIB • GPS Valid)';
+    toast('Absen masuk GPS berhasil dicatat!', 'success');
+  } else if (!st.checkOutTime) {
+    st.checkOutTime = '17:05'; st.statusAbsenHariIni = 'Pulang (17:05 WIB • Lengkap)';
+    toast('Absen pulang GPS berhasil dicatat!', 'success');
+  } else {
+    toast('Presensi hari ini sudah lengkap.', 'info');
+  }
+  saveState(); renderChrome(); renderView();
+}
+
+// Modals
+function openAddMasterModal() {
+  openModal('Input Single-Entry Master Data (A.1)', `
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div><label class="text-xs font-bold">Nama Klien / PT</label><input id="nm-nama" class="g-input mt-1" placeholder="Nama lengkap" /></div>
+      <div><label class="text-xs font-bold">Bank Mitra</label><input id="nm-bank" class="g-input mt-1" value="Bank Jatim" /></div>
+      <div><label class="text-xs font-bold">NIK (Plain Text)</label><input id="nm-nik" class="g-input mt-1 font-mono" placeholder="2171..." /></div>
+      <div><label class="text-xs font-bold">NPWP</label><input id="nm-npwp" class="g-input mt-1 font-mono" placeholder="00.000.000.0-215.000" /></div>
+      <div class="sm:col-span-2"><label class="text-xs font-bold">Alamat</label><input id="nm-alamat" class="g-input mt-1" placeholder="Alamat sesuai KTP" /></div>
+      <div class="sm:col-span-2"><label class="text-xs font-bold">Objek (SHM / SHGB)</label><input id="nm-objek" class="g-input mt-1" placeholder="SHM No. ..." /></div>
+    </div>`,
+    `<button class="g-btn g-btn-outline" onclick="closeModal()">Batal</button>
+     <button class="g-btn g-btn-primary" onclick="saveNewMaster()">Simpan Master</button>`);
+}
+function saveNewMaster() {
+  const nama = document.getElementById('nm-nama').value.trim();
+  if (!nama) return toast('Nama klien wajib diisi.', 'danger');
+  state.masters.unshift({
+    id: 'MST-' + String(state.masters.length + 1).padStart(3, '0'),
+    nama, bank: document.getElementById('nm-bank').value || 'Umum',
+    nik: document.getElementById('nm-nik').value || '-', npwp: document.getElementById('nm-npwp').value || '-',
+    hp: '0812-0000-0000', alamat: document.getElementById('nm-alamat').value || 'Batam',
+    jenisAkta: 'AJB', objek: document.getElementById('nm-objek').value || '-',
+    nilaiTransaksi: 500000000, linkedUsage: ['Siap Auto-Fill Akta & Order']
+  });
+  saveState(); closeModal(); renderView(); toast('Master data 1x input berhasil disimpan!', 'success');
+}
+
+function openAddTaskModal() {
+  openModal('Tambah Renker Harian (A.5)', `
+    <div class="space-y-3">
+      <div><label class="text-xs font-bold">Staf</label><select id="nt-staff" class="g-input mt-1">${state.staff.map(s=>`<option value="${s.id}">${s.nama}</option>`).join('')}</select></div>
+      <div><label class="text-xs font-bold">Uraian Tugas</label><input id="nt-title" class="g-input mt-1" placeholder="Contoh: Cek sertifikat SHM di BPN" /></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs font-bold">Tipe</label><select id="nt-tipe" class="g-input mt-1"><option>Renker</option><option>Tunggakan</option></select></div>
+        <div><label class="text-xs font-bold">Estimasi (Jam)</label><input id="nt-jam" type="number" step="0.5" value="1.5" class="g-input mt-1" /></div>
+      </div>
+    </div>`,
+    `<button class="g-btn g-btn-outline" onclick="closeModal()">Batal</button><button class="g-btn g-btn-primary" onclick="saveNewTask()">Tambah</button>`);
+}
+function saveNewTask() {
+  const stId = document.getElementById('nt-staff').value;
+  const st = state.staff.find(x => x.id === stId);
+  const title = document.getElementById('nt-title').value.trim();
+  if (!title) return toast('Uraian tugas wajib diisi.', 'danger');
+  state.dailyTasks.unshift({ id: 'TSK-' + Date.now(), staffId: stId, staffName: st.nama, date: TODAY, title, tipe: document.getElementById('nt-tipe').value, status: 'Pending', estimasiJam: Number(document.getElementById('nt-jam').value) || 1 });
+  saveState(); closeModal(); renderView(); toast('Renker harian ditambahkan.', 'success');
+}
+
+function openAddOvertimeModal() {
+  openModal('Ajukan Lembur (A.5)', `
+    <div class="space-y-3">
+      <div><label class="text-xs font-bold">Karyawan</label><select id="ot-staff" class="g-input mt-1">${state.staff.map(s=>`<option value="${s.id}" ${s.id===state.currentStaffId?'selected':''}>${s.nama}</option>`).join('')}</select></div>
+      <div><label class="text-xs font-bold">Durasi (Jam)</label><input id="ot-hrs" type="number" step="0.5" value="2" class="g-input mt-1" /></div>
+      <div><label class="text-xs font-bold">Alasan / Tunggakan</label><input id="ot-rsn" class="g-input mt-1" placeholder="Selesaikan berkas prioritas..." /></div>
+    </div>`,
+    `<button class="g-btn g-btn-outline" onclick="closeModal()">Batal</button><button class="g-btn g-btn-primary" onclick="saveOvertime()">Kirim Pengajuan</button>`);
+}
+function saveOvertime() {
+  const stId = document.getElementById('ot-staff').value;
+  const st = state.staff.find(x => x.id === stId);
+  state.overtimeRequests.unshift({ id: 'OT-' + Date.now(), staffId: stId, staffName: st.nama, date: TODAY, hours: Number(document.getElementById('ot-hrs').value)||2, reason: document.getElementById('ot-rsn').value || 'Lembur berkas', status: 'Menunggu' });
+  saveState(); closeModal(); renderChrome(); renderView(); toast('Pengajuan lembur dikirim ke Notaris.', 'success');
+}
+
+function openAddExpenseModal() {
+  openModal('Catat Pengeluaran (A.8)', `
+    <div class="space-y-3">
+      <div><label class="text-xs font-bold">Kategori</label><select id="ex-kat" class="g-input mt-1"><option>Operasional</option><option>PNBP BPN</option><option>Pajak</option><option>Transport/Kurir</option></select></div>
+      <div><label class="text-xs font-bold">Uraian</label><input id="ex-ur" class="g-input mt-1" placeholder="Uraian pengeluaran" /></div>
+      <div><label class="text-xs font-bold">Jumlah (Rp)</label><input id="ex-jml" type="number" class="g-input mt-1" placeholder="500000" /></div>
+    </div>`,
+    `<button class="g-btn g-btn-outline" onclick="closeModal()">Batal</button><button class="g-btn g-btn-primary" onclick="saveExpense()">Simpan</button>`);
+}
+function saveExpense() {
+  const jml = Number(document.getElementById('ex-jml').value);
+  if (!jml) return toast('Masukkan nominal.', 'danger');
+  state.expenses.unshift({ id: 'EXP-' + Date.now(), date: TODAY, month: '2026-12', kategori: document.getElementById('ex-kat').value, uraian: document.getElementById('ex-ur').value || 'Biaya kantor', jumlah: jml, bank: 'Kas Kantor' });
+  saveState(); closeModal(); renderView(); toast('Pengeluaran tercatat.', 'success');
+}
+
+function openAddTaxReqModal() {
+  openModal('Permintaan Pajak / Non-Pajak (A.8)', `
+    <div class="space-y-3">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs font-bold">Jenis</label><select id="tx-jns" class="g-input mt-1"><option>Pajak</option><option>Non-Pajak</option></select></div>
+        <div><label class="text-xs font-bold">Bank</label><input id="tx-bnk" class="g-input mt-1" value="Bank Jatim" /></div>
+      </div>
+      <div><label class="text-xs font-bold">Keperluan</label><input id="tx-nm" class="g-input mt-1" placeholder="BPHTB / PNBP ..." /></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs font-bold">Jumlah (Rp)</label><input id="tx-jml" type="number" class="g-input mt-1" value="2500000" /></div>
+        <div><label class="text-xs font-bold">Due Date</label><input id="tx-due" type="date" class="g-input mt-1" value="2026-12-30" /></div>
+      </div>
+    </div>`,
+    `<button class="g-btn g-btn-outline" onclick="closeModal()">Batal</button><button class="g-btn g-btn-primary" onclick="saveTaxReq()">Kirim</button>`);
+}
+function saveTaxReq() {
+  const st = state.staff.find(x => x.id === state.currentStaffId) || state.staff[0];
+  state.taxRequests.unshift({ id: 'REQ-' + Date.now(), orderId: 'ORD-2026-101', pemohon: state.role==='owner'?'Notaris':st.nama, jenis: document.getElementById('tx-jns').value, nama: document.getElementById('tx-nm').value || 'Biaya proses', bank: document.getElementById('tx-bnk').value || 'Umum', jumlah: Number(document.getElementById('tx-jml').value)||0, dueDate: document.getElementById('tx-due').value, status: 'Menunggu' });
+  saveState(); closeModal(); renderChrome(); renderView(); toast('Permintaan dana terkirim.', 'success');
+}
+
+function openAddReceiptModal() {
+  openModal('Buat Tanda Terima Asli (A.9)', `
+    <div class="space-y-3">
+      <div><label class="text-xs font-bold">Nama Penerima</label><input id="rc-pen" class="g-input mt-1" placeholder="Nama lengkap penerima dokumen" /></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs font-bold">Order ID</label><input id="rc-ord" class="g-input mt-1" value="ORD-2026-101" /></div>
+        <div><label class="text-xs font-bold">Bank</label><input id="rc-bnk" class="g-input mt-1" value="Bank Jatim" /></div>
+      </div>
+      <div><label class="text-xs font-bold">Daftar Dokumen Asli</label><textarea id="rc-dok" rows="3" class="g-input mt-1" placeholder="1. SHM Asli..."></textarea></div>
+    </div>`,
+    `<button class="g-btn g-btn-outline" onclick="closeModal()">Batal</button><button class="g-btn g-btn-success" onclick="saveReceipt()">Terbitkan Resi</button>`);
+}
+function saveReceipt() {
+  const pen = document.getElementById('rc-pen').value.trim();
+  if (!pen) return toast('Nama penerima wajib diisi.', 'danger');
+  state.receipts.unshift({ id: 'TT-2026-' + String(1210 + state.receipts.length), orderId: document.getElementById('rc-ord').value, tanggal: TODAY, penerima: pen, hp: '-', bank: document.getElementById('rc-bnk').value, dokumen: document.getElementById('rc-dok').value || 'Dokumen asli sesuai berkas.', petugas: state.role==='owner'?'Notaris':'Staf', status: 'Diterima Asli' });
+  saveState(); closeModal(); renderView(); toast('Tanda terima asli berhasil dibuat!', 'success');
+}
+
+function openAddMinutaModal() {
+  openModal('Registrasi Penyimpanan Minuta (A.10)', `
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div><label class="text-xs font-bold">No. &amp; Jenis Akta</label><input id="mn-no" class="g-input mt-1" placeholder="48 / AJB" /></div>
+      <div><label class="text-xs font-bold">Klien</label><input id="mn-kl" class="g-input mt-1" placeholder="Nama klien" /></div>
+      <div><label class="text-xs font-bold">Kotak Bulan</label><input id="mn-bln" class="g-input mt-1" value="Desember 2026" /></div>
+      <div><label class="text-xs font-bold">No. Kotak</label><input id="mn-ktk" class="g-input mt-1" value="KTK-2026-12-05" /></div>
+      <div><label class="text-xs font-bold">No. Lemari</label><input id="mn-lmr" class="g-input mt-1" value="LMR-A3" /></div>
+      <div><label class="text-xs font-bold">Ruang Penyimpanan</label><input id="mn-rng" class="g-input mt-1" value="Ruang Khasanah 1 (Lt. 2)" /></div>
+    </div>`,
+    `<button class="g-btn g-btn-outline" onclick="closeModal()">Batal</button><button class="g-btn g-btn-primary" onclick="saveMinuta()">Simpan Lokasi</button>`);
+}
+function saveMinuta() {
+  state.minutas.unshift({ id: 'MIN-' + Date.now(), noAkta: document.getElementById('mn-no').value || '48 / Akta', klien: document.getElementById('mn-kl').value || 'Klien', tanggalAkta: TODAY, kotakBulan: document.getElementById('mn-bln').value, noKotak: document.getElementById('mn-ktk').value, noLemari: document.getElementById('mn-lmr').value, ruang: document.getElementById('mn-rng').value, statusFisik: 'Tersimpan Rapi' });
+  saveState(); closeModal(); renderView(); toast('Lokasi penyimpanan minuta tercatat!', 'success');
+}
+
+function openAddLoanModal() {
+  openModal('Pengajuan Pinjaman Karyawan (C)', `
+    <div class="space-y-3">
+      <div><label class="text-xs font-bold">Karyawan</label><select id="ln-st" class="g-input mt-1">${state.staff.map(s=>`<option value="${s.id}" ${s.id===state.currentStaffId?'selected':''}>${s.nama}</option>`).join('')}</select></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs font-bold">Jumlah (Rp)</label><input id="ln-jml" type="number" value="1000000" class="g-input mt-1" /></div>
+        <div><label class="text-xs font-bold">Tenor (Bulan)</label><input id="ln-tnr" type="number" value="4" class="g-input mt-1" /></div>
+      </div>
+      <div><label class="text-xs font-bold">Alasan</label><input id="ln-als" class="g-input mt-1" placeholder="Keperluan mendesak" /></div>
+    </div>`,
+    `<button class="g-btn g-btn-outline" onclick="closeModal()">Batal</button><button class="g-btn g-btn-primary" onclick="saveLoan()">Ajukan</button>`);
+}
+function saveLoan() {
+  const stId = document.getElementById('ln-st').value;
+  const st = state.staff.find(x => x.id === stId);
+  state.loanRequests.unshift({ id: 'LN-' + Date.now(), staffId: stId, staffName: st.nama, date: TODAY, jumlah: Number(document.getElementById('ln-jml').value)||1000000, tenor: Number(document.getElementById('ln-tnr').value)||4, alasan: document.getElementById('ln-als').value || '-', status: 'Menunggu' });
+  saveState(); closeModal(); renderChrome(); renderView(); toast('Pengajuan pinjaman dikirim.', 'success');
+}
+
+function openAddFineModal() {
+  openModal('Catat Denda Karyawan (C)', `
+    <div class="space-y-3">
+      <div><label class="text-xs font-bold">Karyawan</label><select id="fn-st" class="g-input mt-1">${state.staff.map(s=>`<option value="${s.id}">${s.nama}</option>`).join('')}</select></div>
+      <div><label class="text-xs font-bold">Jenis Pelanggaran</label><input id="fn-jns" class="g-input mt-1" placeholder="Contoh: Overdue SLA tanpa konfirmasi" /></div>
+      <div><label class="text-xs font-bold">Nominal Denda (Rp)</label><input id="fn-nom" type="number" value="35000" class="g-input mt-1" /></div>
+    </div>`,
+    `<button class="g-btn g-btn-outline" onclick="closeModal()">Batal</button><button class="g-btn g-btn-danger" onclick="saveFine()">Simpan Denda</button>`);
+}
+function saveFine() {
+  const st = state.staff.find(x => x.id === document.getElementById('fn-st').value);
+  const nom = Number(document.getElementById('fn-nom').value) || 0;
+  if (st && nom > 0) {
+    st.dendaLogs.unshift({ date: TODAY, jenis: document.getElementById('fn-jns').value || 'Denda kedisiplinan', nominal: nom });
+    st.dendaTotal += nom;
+  }
+  saveState(); closeModal(); renderView(); toast('Denda berhasil dicatat & otomatis memengaruhi bonus KPI.', 'danger');
+}
+
+function printInvoice(id) {
+  const inv = state.invoices.find(x => x.id === id);
+  if (!inv) return;
+  const pa = document.getElementById('print-preview-area');
+  pa.innerHTML = `<div style="max-width:680px;margin:0 auto;font-family:Inter,sans-serif;color:#0f172a">
+    <div style="border-bottom:3px solid #0284c7;padding-bottom:12px;margin-bottom:18px;display:flex;justify-content:space-between">
+      <div><h2 style="margin:0;font-size:20px">KANTOR NOTARIS &amp; PPAT</h2><div style="font-size:12px;color:#475569">Batam, Kepulauan Riau • SIM-DA</div></div>
+      <div style="text-align:right"><h3 style="margin:0;color:#0284c7">INVOICE</h3><div style="font-family:monospace;font-weight:bold">${inv.id}</div></div>
+    </div>
+    <p><strong>Tagihan Kepada:</strong> ${inv.klien} (${inv.bank})<br/><strong>Ref Order:</strong> ${inv.orderId}<br/><strong>Tanggal:</strong> ${inv.tanggal}</p>
+    <table style="width:100%;border-collapse:collapse;margin-top:16px">
+      <thead><tr style="background:#f1f5f9"><th style="padding:10px;text-align:left;border:1px solid #cbd5e1">Uraian Jasa Notaris/PPAT</th><th style="padding:10px;text-align:right;border:1px solid #cbd5e1">Nominal</th></tr></thead>
+      <tbody><tr><td style="padding:12px;border:1px solid #cbd5e1">Biaya Jasa &amp; Proses Akta (${inv.orderId})</td><td style="padding:12px;text-align:right;border:1px solid #cbd5e1;font-weight:bold">${rp(inv.jumlah)}</td></tr></tbody>
+    </table>
+    <p style="margin-top:20px;font-size:12px;color:#475569">Status Pembayaran: <strong>${inv.status}</strong></p>
+  </div>`;
+  pa.classList.remove('hidden');
+  window.print();
+  pa.classList.add('hidden');
+}
+
+function printReceipt(id) {
+  const r = state.receipts.find(x => x.id === id);
+  if (!r) return;
+  const pa = document.getElementById('print-preview-area');
+  pa.innerHTML = `<div style="max-width:680px;margin:0 auto;font-family:Inter,sans-serif;color:#0f172a">
+    <div style="border-bottom:3px solid #16a34a;padding-bottom:12px;margin-bottom:18px;display:flex;justify-content:space-between">
+      <div><h2 style="margin:0;font-size:20px">TANDA TERIMA DOKUMEN ASLI</h2><div style="font-size:12px;color:#475569">Kantor Notaris &amp; PPAT • Batam</div></div>
+      <div style="text-align:right;font-family:monospace;font-weight:bold;color:#16a34a">${r.id}</div>
+    </div>
+    <p><strong>Telah Terima Oleh:</strong> ${r.penerima}<br/><strong>Tanggal:</strong> ${r.tanggal} • <strong>Bank:</strong> ${r.bank} • <strong>Ref:</strong> ${r.orderId}</p>
+    <div style="border:1px solid #cbd5e1;padding:14px;border-radius:8px;white-space:pre-wrap;margin:16px 0">${r.dokumen}</div>
+    <div style="display:flex;justify-content:space-between;margin-top:40px;font-size:12px">
+      <div style="text-align:center">Petugas Menyerahkan<br/><br/><br/><strong>(${r.petugas})</strong></div>
+      <div style="text-align:center">Penerima Dokumen<br/><br/><br/><strong>(${r.penerima.split('(')[0]})</strong></div>
+    </div>
+  </div>`;
+  pa.classList.remove('hidden');
+  window.print();
+  pa.classList.add('hidden');
+}
+
+// =============================================================================
+// 6B. LOGIN SCREEN & RESPONSIVE SESSION HANDLERS
+// =============================================================================
+let selectedLoginRole = 'owner';
+
+function selectLoginRole(role) {
+  selectedLoginRole = role;
+  const tabO = document.getElementById('login-tab-owner');
+  const tabS = document.getElementById('login-tab-staff');
+  const btn = document.getElementById('login-submit-btn');
+  const emailEl = document.getElementById('login-email');
+  if (role === 'owner') {
+    tabO.className = 'login-role-btn selected-owner';
+    tabS.className = 'login-role-btn';
+    btn.className = 'login-submit-btn mt-1';
+    btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i> Masuk sebagai Notaris (Owner)';
+    if (!emailEl.value || emailEl.value.includes('staf')) emailEl.value = 'notaris@simda.id';
+  } else {
+    tabO.className = 'login-role-btn';
+    tabS.className = 'login-role-btn selected-staff';
+    btn.className = 'login-submit-btn staff-mode mt-1';
+    btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i> Masuk sebagai Karyawan';
+    if (!emailEl.value || emailEl.value.includes('notaris')) emailEl.value = 'raka@simda.id';
+  }
+  if (window.lucide) lucide.createIcons();
+}
+
+function toggleLoginPassword() {
+  const pw = document.getElementById('login-password');
+  const ic = document.getElementById('login-eye-icon');
+  if (pw.type === 'password') {
+    pw.type = 'text';
+    ic.setAttribute('data-lucide', 'eye-off');
+  } else {
+    pw.type = 'password';
+    ic.setAttribute('data-lucide', 'eye');
+  }
+  if (window.lucide) lucide.createIcons();
+}
+
+function handleLoginSubmit(e) {
+  e.preventDefault();
+  const email = (document.getElementById('login-email').value || '').trim().toLowerCase();
+  const pass = document.getElementById('login-password').value || '';
+  if (!email) return toast('Masukkan email atau ID pengguna.', 'danger');
+  if (pass.length < 3) return toast('Kata sandi minimal 3 karakter.', 'danger');
+
+  if (selectedLoginRole === 'staff') {
+    if (email.includes('dina')) state.currentStaffId = 'STF-03';
+    else if (email.includes('fajar')) state.currentStaffId = 'STF-04';
+    else if (email.includes('nadia')) state.currentStaffId = 'STF-05';
+    else state.currentStaffId = 'STF-02';
+  }
+  enterPortal(selectedLoginRole, state.currentStaffId);
+}
+
+function quickDemoLogin(role, staffId) {
+  if (staffId) state.currentStaffId = staffId;
+  selectLoginRole(role);
+  enterPortal(role, state.currentStaffId);
+}
+
+function enterPortal(role, staffId) {
+  state.role = role;
+  if (staffId) state.currentStaffId = staffId;
+  state.activeTab = role === 'owner' ? 'owner_dashboard' : 'staff_home';
+  saveState();
+  const splash = document.getElementById('portal-splash');
+  const loginEl = document.getElementById('login-screen');
+  splash.classList.add('show');
+  setTimeout(() => {
+    loginEl.classList.add('hidden-login');
+    renderChrome();
+    renderView();
+    setTimeout(() => {
+      splash.classList.remove('show');
+      const nameLabel = role === 'owner'
+        ? 'Hendra Wijaya, S.H., M.Kn. (Notaris)'
+        : (state.staff.find(s => s.id === state.currentStaffId)?.nama || 'Karyawan');
+      toast('Selamat datang, ' + nameLabel + '!', 'success');
+    }, 550);
+  }, 420);
+}
+
+function logoutToLogin() {
+  toggleMobileMenu(false);
+  closeReminderDrawer();
+  closeModal();
+  const loginEl = document.getElementById('login-screen');
+  loginEl.classList.remove('hidden-login');
+  selectLoginRole(state.role);
+  toast('Anda telah keluar ke halaman utama Login.', 'info');
+}
+
+// =============================================================================
+// 7. BOOTSTRAP (START AT LOGIN SCREEN)
+// =============================================================================
+document.getElementById('btn-mobile-menu').addEventListener('click', () => toggleMobileMenu());
+renderChrome();
+renderView();
+selectLoginRole(state.role);
+if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>
